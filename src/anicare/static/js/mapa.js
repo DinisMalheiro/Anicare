@@ -9,6 +9,7 @@
   }).addTo(mapa);
 
   const camada = L.layerGroup().addTo(mapa);
+  const camadaLigacoes = L.layerGroup().addTo(mapa);
   const formulario = document.getElementById("filtros");
   const contagem = document.getElementById("contagem");
   const parametrosPagina = new URLSearchParams(window.location.search);
@@ -25,6 +26,15 @@
     if (horas < 24) return "há " + horas + " hora" + (horas === 1 ? "" : "s");
     const dias = Math.floor(horas / 24);
     return "há " + dias + " dia" + (dias === 1 ? "" : "s");
+  }
+
+  function nomeEstado(estado) {
+    return {
+      avistado: "Avistado",
+      resgatado: "Resgatado",
+      adotado: "Adotado",
+      pendente: "Pendente",
+    }[estado] || estado;
   }
 
   // O popup é construído com textContent (nunca innerHTML): os títulos vêm dos utilizadores.
@@ -61,7 +71,7 @@
 
     const linhas = [
       [p.especie, p.cor, p.porte].filter(Boolean).join(" · "),
-      "Estado: " + p.estado,
+      "Estado: " + nomeEstado(p.estado),
       tempoRelativo(p.data),
     ];
     for (const texto of linhas) {
@@ -88,10 +98,40 @@
     }
     const dados = await resposta.json();
     camada.clearLayers();
+    camadaLigacoes.clearLayers();
     const geojson = L.geoJSON(dados, {
+      pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+        radius: feature.properties.agrupado ? 9 : 7,
+        color: feature.properties.agrupado ? "#7a3e9d" : "#1f4e79",
+        fillColor: feature.properties.agrupado ? "#b777d1" : "#4f91c1",
+        fillOpacity: 0.9,
+        weight: 2,
+      }),
       onEachFeature: (feature, marcador) =>
         marcador.bindPopup(criarPopup(feature.properties)),
     }).addTo(camada);
+    const pinsVisiveis = new Set(
+      dados.features.map((feature) => feature.properties.public_id)
+    );
+    for (const ligacao of (dados.links || [])) {
+      if (!pinsVisiveis.has(ligacao.public_id_a) ||
+          !pinsVisiveis.has(ligacao.public_id_b)) {
+        continue;
+      }
+      const linha = L.polyline([
+        [ligacao.latitude_a, ligacao.longitude_a],
+        [ligacao.latitude_b, ligacao.longitude_b],
+      ], {
+        color: ligacao.estado === "valida" ? "#1f7a4d" : "#9b7a16",
+        weight: ligacao.estado === "valida" ? 4 : 2,
+        dashArray: ligacao.estado === "valida" ? null : "7 7",
+        opacity: 0.8,
+      });
+      linha.bindTooltip(
+        ligacao.estado === "valida" ? "Ligação confirmada" : "Ligação pendente"
+      );
+      linha.addTo(camadaLigacoes);
+    }
 
     const n = dados.features.length;
     contagem.textContent = n === 1 ? "1 animal" : n + " animais";

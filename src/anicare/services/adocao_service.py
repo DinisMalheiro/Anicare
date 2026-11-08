@@ -1,0 +1,44 @@
+from anicare.erros import ErroNegocio
+from anicare.repositories.adocao_repository import AdocaoRepository
+from anicare.repositories.publicacao_repository import PublicacaoRepository
+from anicare.services.imagem_service import ImagemService
+
+
+class AdocaoService:
+    def __init__(self, adocoes, publicacoes, imagens):
+        self.adocoes = adocoes
+        self.publicacoes = publicacoes
+        self.imagens = imagens
+
+    @classmethod
+    def com_sessao(cls, sessao):
+        return cls(AdocaoRepository(sessao), PublicacaoRepository(sessao), ImagemService())
+
+    def listar(self, publicacao_id: int) -> list[dict]:
+        return self.adocoes.listar(publicacao_id)
+
+    def reportar(self, publicacao_id: int, utilizador_id: int, tipo: str,
+                 texto: str, ficheiro=None) -> int:
+        if tipo not in ("adotar", "resgatar"):
+            raise ErroNegocio("Escolhe entre adotar e resgatar.")
+        texto = (texto or "").strip()
+        if len(texto) < 10:
+            raise ErroNegocio("A descrição da adoção deve ter pelo menos 10 caracteres.")
+        if len(texto) > 2000:
+            raise ErroNegocio("A descrição da adoção excede 2000 caracteres.")
+        if not self.publicacoes.existe(publicacao_id):
+            raise ErroNegocio("A publicação não existe.")
+        caminho = None
+        if ficheiro is not None and getattr(ficheiro, "filename", ""):
+            caminho = self.imagens.guardar(ficheiro)
+        try:
+            return self.adocoes.criar(publicacao_id, utilizador_id, tipo, texto, caminho)
+        except Exception:
+            if caminho:
+                self.imagens.apagar(caminho)
+            raise
+
+    def votar(self, relatorio_id: int, utilizador_id: int, valor: int) -> None:
+        if valor not in (-1, 1):
+            raise ErroNegocio("Voto inválido.")
+        self.adocoes.votar(relatorio_id, utilizador_id, valor)

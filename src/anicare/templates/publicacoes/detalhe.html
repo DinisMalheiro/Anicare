@@ -23,6 +23,66 @@
       <a href="{{ url_for('publicacoes.editar', public_id=p.public_id) }}">Editar publicação</a>
     {% endif %}
     <a class="botao-secundario" href="{{ url_for('mapa.inicio', pin=p.public_id, animal=p.animal_id) }}">Ver no mapa</a>
+    <button type="button" class="secundario" data-copiar-link>Copiar link deste pin</button>
+    {% if p.ligacoes %}
+      <section class="ligacoes">
+        <h2>Pins ligados</h2>
+        {% for ligacao in p.ligacoes %}
+          <div class="ligacao-item">
+            <span>
+              {% if ligacao.estado == 'valida' %}
+                Confirmado
+              {% elif ligacao.estado == 'disputada' %}
+                Disputado
+              {% else %}
+                Pendente{% if ligacao.confirmacoes < 2 %} · {% if 2 - ligacao.confirmacoes == 1 %}falta 1 confirmação{% else %}faltam {{ 2 - ligacao.confirmacoes }} confirmações{% endif %}{% endif %}
+              {% endif %}
+              · {{ ligacao.confirmacoes }} confirmação{% if ligacao.confirmacoes != 1 %}s{% endif %}
+              · {{ ligacao.disputas }} disputa{% if ligacao.disputas != 1 %}s{% endif %}
+            </span>
+            <a href="{{ url_for('publicacoes.detalhe', public_id=ligacao.public_id_b if ligacao.publicacao_id == p.id else ligacao.public_id_a) }}">Ver outro pin</a>
+            {% if current_user.is_authenticated %}
+              <form method="post" action="{{ url_for('publicacoes.votar_ligacao', ligacao_id=ligacao.id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button name="valor" value="1" type="submit">Confirmar</button>
+                <button name="valor" value="-1" type="submit">Disputar</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('publicacoes.ligar', public_id=p.public_id) }}" class="ligar-pin">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Ligar a outro pin
+          <input name="public_id" placeholder="Cole o link do outro pin" required>
+        </label>
+        <button type="submit">Propor ligação</button>
+      </form>
+      <details class="painel-adocao">
+        <summary>Quero adotar ou resgatar este animal</summary>
+        <form method="post" enctype="multipart/form-data"
+              action="{{ url_for('publicacoes.reportar_adocao', public_id=p.public_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Ação
+            <select name="tipo" required>
+              <option value="">Escolhe uma opção</option>
+              <option value="adotar">Quero adotar</option>
+              <option value="resgatar">Quero resgatar</option>
+            </select>
+          </label>
+          <label>Descrição
+            <textarea name="texto" minlength="10" maxlength="2000" required
+                      placeholder="Explica a tua intenção e o que sabes sobre este animal."></textarea>
+          </label>
+          <label>Fotografia do animal
+            <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp" required>
+          </label>
+          <button type="submit">Publicar relatório</button>
+        </form>
+      </details>
+    {% endif %}
     {% if current_user.is_authenticated and current_user.e_admin %}
       <form method="post" action="{{ url_for('publicacoes.apagar', public_id=p.public_id) }}" class="inline">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -36,20 +96,6 @@
         <button name="valor" value="-1" type="submit">Downvote</button>
       </form>
     {% endif %}
-    {% if current_user.is_authenticated and (current_user.id == p.utilizador_id or current_user.e_admin) %}
-      <form method="post" action="{{ url_for('publicacoes.estado', public_id=p.public_id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Estado do animal
-          <select name="estado">
-            {% for valor, nome in [('avistado', 'Avistado'), ('resgatado', 'Resgatado'), ('adotado', 'Adotado')] %}
-              <option value="{{ valor }}" {{ 'selected' if p.estado == valor }}>{{ nome }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <button type="submit">Atualizar estado</button>
-      </form>
-    {% endif %}
-
     {% if p.fotos %}
       <div class="galeria">
         {% for f in p.fotos %}
@@ -71,18 +117,58 @@
       <dt>Sexo</dt><dd>{{ p.sexo }}</dd>
       {% if p.idade_aproximada %}<dt>Idade</dt><dd>{{ p.idade_aproximada }}</dd>{% endif %}
       {% if p.estado_saude %}<dt>Saúde</dt><dd>{{ p.estado_saude }}</dd>{% endif %}
-      <dt>Estado</dt><dd>{{ p.estado }}</dd>
+      <dt>Estado</dt><dd>
+        {{ {'avistado': 'Avistado', 'resgatado': 'Resgatado', 'adotado': 'Adotado',
+            'pendente': 'Pendente'} .get(p.estado, p.estado) }}
+      </dd>
     </dl>
   </article>
 
-  {% if p.avistamentos|length > 1 %}
+  <section class="cartao relatorios-adocao" id="adocao">
+    <h2>Intenções de adoção e resgate</h2>
+    {% for relatorio in p.relatorios_adocao %}
+      <article class="relatorio-adocao">
+        <p class="meta">
+          <a href="{{ url_for('perfis.ver', username=relatorio.username) }}">
+            <strong>{{ relatorio.nome }}</strong>
+          </a>
+          · {{ relatorio.criado_em|tempo_relativo }}
+        </p>
+        {% if relatorio.foto_caminho %}
+          <img class="foto-relatorio" src="{{ url_for('mapa.media', caminho=relatorio.foto_caminho) }}"
+               alt="Fotografia do relatório de adoção" loading="lazy">
+        {% endif %}
+        <p class="descricao">{{ relatorio.texto }}</p>
+        <p class="meta">
+          {{ 'Adoção' if relatorio.tipo == 'adotar' else 'Resgate' }}
+          · {% if relatorio.estado == 'confirmado' %}Aceite{% elif relatorio.estado == 'disputado' %}Disputada{% else %}Pendente{% endif %}
+          {% if relatorio.estado == 'pendente' and relatorio.confirmacoes < 2 %}· {% if 2 - relatorio.confirmacoes == 1 %}falta 1 confirmação{% else %}faltam {{ 2 - relatorio.confirmacoes }} confirmações{% endif %}{% endif %}
+          · {{ relatorio.confirmacoes }} confirmação{% if relatorio.confirmacoes != 1 %}s{% endif %}
+          · {{ relatorio.disputas }} disputa{% if relatorio.disputas != 1 %}s{% endif %}
+        </p>
+        {% if current_user.is_authenticated %}
+          <form method="post"
+                action="{{ url_for('publicacoes.votar_relatorio_adocao', relatorio_id=relatorio.id) }}"
+                class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button name="valor" value="1" type="submit">Confirmar</button>
+            <button name="valor" value="-1" type="submit">Disputar</button>
+          </form>
+        {% endif %}
+      </article>
+    {% else %}
+      <p>Ainda não existem intenções de adoção ou resgate.</p>
+    {% endfor %}
+  </section>
+
+  {% if p.pins_relacionados %}
     <section class="cartao">
-      <h2>Avistamentos deste animal</h2>
+      <h2>Pins relacionados</h2>
       <ol class="avistamentos">
-        {% for a in p.avistamentos %}
+        {% for a in p.pins_relacionados %}
           <li>
-            {% if a.id == p.id %}<strong>{{ a.titulo }}</strong> (este)
-            {% else %}<a href="{{ url_for('publicacoes.detalhe', public_id=a.public_id) }}">{{ a.titulo }}</a>{% endif %}
+            <a href="{{ url_for('publicacoes.detalhe', public_id=a.public_id) }}">{{ a.titulo }}</a>
+            · {{ 'Mesmo animal' if a.relacao == 'mesmo_animal' else 'Pin ligado' }}
             · {{ a.data_avistamento|tempo_relativo }}
           </li>
         {% endfor %}
@@ -159,4 +245,12 @@
       <p><a href="{{ url_for('auth.login', next=request.path) }}">Entra</a> para comentar.</p>
     {% endif %}
   </section>
+{% endblock %}
+{% block scripts %}
+  <script>
+    document.querySelector("[data-copiar-link]").addEventListener("click", async function () {
+      await navigator.clipboard.writeText(window.location.href);
+      this.textContent = "Link copiado";
+    });
+  </script>
 {% endblock %}

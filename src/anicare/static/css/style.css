@@ -97,6 +97,23 @@ button:hover { filter: brightness(1.1); }
 .filtro-datas input { min-width: 140px; }
 .filtros button { margin-bottom: .5rem; }
 .contagem { color: var(--cor-suave); padding-bottom: .5rem; }
+.legenda-mapa { display: flex; gap: 1rem; flex-wrap: wrap; color: var(--cor-suave); font-size: .9rem; }
+.pin-individual::before, .pin-agrupado::before, .linha-valida::before, .linha-pendente::before {
+  content: ""; display: inline-block; vertical-align: middle; margin-right: .3rem;
+}
+.pin-individual::before, .pin-agrupado::before { width: .75rem; height: .75rem; border-radius: 50%; }
+.pin-individual::before { background: #4f91c1; border: 2px solid #1f4e79; }
+.pin-agrupado::before { background: #b777d1; border: 2px solid #7a3e9d; }
+.linha-valida::before, .linha-pendente::before { width: 1.2rem; border-top: 3px solid #1f7a4d; }
+.linha-pendente::before { border-top: 2px dashed #9b7a16; }
+.ligar-pin { max-width: 440px; margin: .75rem 0; }
+.ligacoes { margin: 1rem 0; }
+.ligacao-item { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; padding: .5rem 0; border-top: 1px solid var(--cor-borda); }
+.painel-adocao { margin: 1rem 0; border: 1px solid var(--cor-borda); border-radius: 8px; padding: .75rem; }
+.painel-adocao summary { cursor: pointer; font-weight: 700; }
+.painel-adocao form { max-width: 560px; }
+.relatorio-adocao { border-top: 1px solid var(--cor-borda); padding: .75rem 0; }
+.foto-relatorio { display: block; max-width: 320px; max-height: 360px; border-radius: 8px; }
 
 .mapa { height: 70vh; min-height: 380px; border: 1px solid var(--cor-borda); border-radius: 10px; }
 .mapa-pequeno { height: 320px; min-height: 0; margin: .75rem 0 .25rem; }

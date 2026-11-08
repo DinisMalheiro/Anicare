@@ -7,7 +7,10 @@ from anicare.services.publicacao_service import PublicacaoService
 
 bp = Blueprint("mapa", __name__)
 
-ESTADOS = [("avistado", "Avistado"), ("resgatado", "Resgatado"), ("adotado", "Adotado")]
+ESTADOS = [
+    ("avistado", "Avistado"), ("pendente", "Pendente"),
+    ("resgatado", "Resgatado"), ("adotado", "Adotado"),
+]
 
 
 @bp.get("/")
@@ -19,7 +22,7 @@ def inicio():
 
 @bp.get("/api/pins")
 def pins():
-    """Pins do mapa em GeoJSON (um por animal). Filtros: ?especie_id=1&estado=avistado"""
+    """Pins do mapa e ligações entre sightings."""
     try:
         with sessao() as s:
             dados = PublicacaoService.com_sessao(s).pins_geojson(

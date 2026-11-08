@@ -1,4 +1,5 @@
 from datetime import datetime
+from urllib.parse import urlparse
 from uuid import UUID
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -7,6 +8,7 @@ from flask_login import current_user, login_required
 from anicare.database import sessao
 from anicare.erros import ErroNegocio
 from anicare.services.comentario_service import ComentarioService
+from anicare.services.adocao_service import AdocaoService
 from anicare.services.publicacao_service import PublicacaoService
 from anicare.services.voto_service import VotoService
 from anicare.repositories.voto_repository import VotoRepository
@@ -52,6 +54,13 @@ def _id_interno(public_id: str) -> int:
     if publicacao_id is None:
         abort(404)
     return publicacao_id
+
+
+def _public_id_from_link(valor: str) -> str:
+    valor = (valor or "").strip()
+    if "/" in valor:
+        valor = urlparse(valor).path.rstrip("/").split("/")[-1]
+    return valor
 
 
 @bp.get("/<public_id>")
@@ -119,6 +128,70 @@ def comentar(public_id: str):
     except ErroNegocio as erro:
         flash(str(erro), "erro")
     return redirect(url_for("publicacoes.detalhe", public_id=public_id) + "#comentarios")
+
+
+@bp.post("/<public_id>/ligacoes")
+@login_required
+def ligar(public_id: str):
+    destino_public_id = _public_id_from_link(request.form.get("public_id"))
+    origem_id = _id_interno(public_id)
+    destino_id = _id_interno(destino_public_id)
+    if origem_id == destino_id:
+        flash("Escolhe uma publicação diferente.", "erro")
+    else:
+        with sessao() as s:
+            PublicacaoService.com_sessao(s).publicacoes.criar_ligacao(
+                origem_id, destino_id, current_user.id
+            )
+        flash("Ligação proposta. A comunidade pode confirmá-la no mapa.", "ok")
+    return redirect(url_for("publicacoes.detalhe", public_id=public_id))
+
+
+@bp.post("/ligacoes/<int:ligacao_id>/voto")
+@login_required
+def votar_ligacao(ligacao_id: int):
+    try:
+        valor = int(request.form.get("valor", "0"))
+        if valor not in (-1, 1):
+            raise ValueError
+        with sessao() as s:
+            PublicacaoService.com_sessao(s).publicacoes.votar_ligacao(
+                ligacao_id, current_user.id, valor
+            )
+        flash("Voto registado.", "ok")
+    except ValueError:
+        flash("Voto inválido.", "erro")
+    return redirect(request.referrer or url_for("mapa.inicio"))
+
+
+@bp.post("/<public_id>/adocao")
+@login_required
+def reportar_adocao(public_id: str):
+    publicacao_id = _id_interno(public_id)
+    try:
+        with sessao() as s:
+            AdocaoService.com_sessao(s).reportar(
+                publicacao_id, current_user.id, request.form.get("tipo"),
+                request.form.get("texto"),
+                request.files.get("fotografia"),
+            )
+        flash("Relatório de adoção publicado.", "ok")
+    except ErroNegocio as erro:
+        flash(str(erro), "erro")
+    return redirect(url_for("publicacoes.detalhe", public_id=public_id) + "#adocao")
+
+
+@bp.post("/adocao/<int:relatorio_id>/voto")
+@login_required
+def votar_relatorio_adocao(relatorio_id: int):
+    try:
+        valor = int(request.form.get("valor", "0"))
+        with sessao() as s:
+            AdocaoService.com_sessao(s).votar(relatorio_id, current_user.id, valor)
+        flash("Voto registado.", "ok")
+    except (ValueError, ErroNegocio) as erro:
+        flash(str(erro), "erro")
+    return redirect(request.referrer or url_for("mapa.inicio"))
 
 
 @bp.route("/<public_id>/editar", methods=["GET", "POST"])
@@ -191,6 +264,10 @@ def apagar(public_id: str):
 @bp.post("/<public_id>/estado")
 @login_required
 def estado(public_id: str):
+    if not current_user.e_admin:
+        abort(403)
+    if not current_user.e_admin:
+        abort(403)
     publicacao_id = _id_interno(public_id)
     with sessao() as s:
         service = PublicacaoService.com_sessao(s)

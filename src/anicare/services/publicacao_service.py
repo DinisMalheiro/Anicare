@@ -7,6 +7,7 @@ from anicare.erros import ErroDominio, ErroNegocio
 from anicare.repositories.animal_repository import AnimalRepository
 from anicare.repositories.fotografia_repository import FotografiaRepository
 from anicare.repositories.publicacao_repository import PublicacaoRepository
+from anicare.repositories.adocao_repository import AdocaoRepository
 from anicare.services.imagem_service import ImagemService, caminho_miniatura
 
 
@@ -41,9 +42,7 @@ class PublicacaoService:
                      data_inicio: str | None = None, data_fim: str | None = None) -> dict:
         """Os pins do mapa em GeoJSON: um por animal, no último avistamento."""
         if estado:
-            try:
-                EstadoAnimal(estado)
-            except ValueError:
+            if estado not in {"avistado", "resgatado", "adotado", "pendente"}:
                 raise ErroNegocio("Estado inválido.") from None
         try:
             inicio = date.fromisoformat(data_inicio) if data_inicio else None
@@ -73,23 +72,34 @@ class PublicacaoService:
                         "especie": p["especie"],
                         "cor": p["cor"],
                         "porte": p["porte"],
-                        "estado": p["estado"],
+                        "estado": p["estado_relatorio"] or p["estado"],
                         "data": p["data_avistamento"].isoformat(),
                         "pontos": int(p["pontos"]),
                         "foto": caminho_miniatura(p["foto"]) if p["foto"] else None,
+                        "agrupado": bool(p["agrupado"]),
                     },
                 }
             )
-        return {"type": "FeatureCollection", "features": features}
+        return {
+            "type": "FeatureCollection",
+            "features": features,
+            "links": self.publicacoes.listar_ligacoes(),
+        }
 
     def obter_detalhe(self, publicacao_id: int) -> dict | None:
         detalhe = self.publicacoes.obter_detalhe(publicacao_id)
         if detalhe is None:
             return None
+        detalhe["estado"] = detalhe["estado_relatorio"] or detalhe["estado"]
         detalhe["fotos"] = self.fotografias.listar_por_publicacao(publicacao_id)
-        detalhe["avistamentos"] = self.publicacoes.listar_avistamentos_do_animal(
-            detalhe["animal_id"]
+        detalhe["pins_relacionados"] = self.publicacoes.listar_pins_relacionados(
+            publicacao_id, detalhe["animal_id"]
         )
+        detalhe["ligacoes"] = [
+            ligacao for ligacao in self.publicacoes.listar_ligacoes()
+            if publicacao_id in (ligacao["publicacao_id"], ligacao["ligada_id"])
+        ]
+        detalhe["relatorios_adocao"] = AdocaoRepository(self.publicacoes.sessao).listar(publicacao_id)
         return detalhe
 
     def animais_proximos(

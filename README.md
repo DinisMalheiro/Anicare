@@ -1,14 +1,88 @@
 # Anicare
-Every Life Deserves a Chance.  Anicare is a community-driven animal rescue platform designed to help abandoned and vulnerable animals find safety, care, and a new home. It connects citizens, volunteers, and animal welfare communities through geolocated sightings, shared information, and direct communication.
+
+Every Life Deserves a Chance. Anicare is a community-driven animal rescue
+platform designed to help abandoned and vulnerable animals find safety, care,
+and a new home. It connects citizens, volunteers, and animal welfare
+communities through geolocated sightings, shared information, and direct
+communication.
 
 
 
 
-Future Updates: alpha 1.3
-Animal Links
-Adoption or rescue pending process for other pinposts
 
-Last: alpha 2.0
-Reorganize things.
-Create ui settings and darkmode
-Global chat for all countries?
+## Version history
+
+## Upcoming versions — in development
+
+- Alpha 2.0: application reorganization.
+- User settings and dark mode.
+- Global chat for different countries.?
+
+### Alpha 1.3
+
+- Links between pins for the same animal.
+- Community confirmations and disputes for links.
+- Map lines between linked pins.
+- Unified related-pins list without duplicates.
+- Public adoption or rescue intentions with a photo and description.
+- Confirmations and disputes for intentions.
+- Derived states: pending, adopted and rescued.
+- A confirmed state propagates across linked pins for the same animal.
+- Development data with 15 accounts and multiple scenarios.
+
+### Alpha 1.2
+
+- Notifications for unread messages.
+- Relative dates, such as “2 days ago”.
+- Map filters by start and end date.
+- Public UUID URLs for posts and messages.
+- An editable public name separate from the technical username.
+- Case-insensitive unique public names.
+- Removed image placeholders from comments.
+
+### Alpha 1.1
+
+- Social features, profiles and public names.
+- Comments, replies, votes and private messages.
+- Editable profiles and public identity across content.
+
+### Alpha 1.0
+
+- Creation of sighting pins.
+- Animals, species, locations and photos.
+- Map with pins and basic search.
+- Initial animal status.
+
+### Before the Alpha versions
+
+- Login and account registration.
+- First web application and pin tests.
+- Core domain classes.
+- Initial project structure.
+- Initial commit.
+
+## Database helpers
+
+### Create the database schema
+
+1. Create an empty PostgreSQL database in pgAdmin, for example `anicare_bd`.
+2. Make sure the PostgreSQL installation has the PostGIS extension available.
+3. Open `docs/schema.sql` in the pgAdmin Query Tool.
+4. Select the target database and execute the complete file.
+
+The script creates the extensions, enum types, tables, indexes, seed roles and
+species required by the application.
+
+Run this to reset the database and create test users:
+
+```powershell
+python scripts/reset_dev_database.py --password "DevAnicare2026!"
+```
+
+To promote a user to the “Admin” role:
+
+```sql
+UPDATE utilizadores
+SET role_id = (SELECT id FROM roles WHERE nome = 'administrador')
+WHERE username = 'your_username';
+```
