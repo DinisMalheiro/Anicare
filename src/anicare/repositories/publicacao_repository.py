@@ -22,7 +22,8 @@ class PublicacaoRepository:
 
     def listar_pins(
         self, especie_id: int | None = None, estado: str | None = None,
-        pesquisa: str | None = None, limite: int = 100, pagina: int = 1
+        pesquisa: str | None = None, limite: int = 100, pagina: int = 1,
+        data_inicio=None, data_fim=None
     ) -> list[dict]:
         """Um pin por animal: usa SEMPRE a vista ultimos_avistamentos (sem repetições)."""
         filtros, params = [], {}
@@ -35,13 +36,22 @@ class PublicacaoRepository:
         if pesquisa:
             filtros.append("(p.titulo ILIKE :pesquisa OR p.descricao ILIKE :pesquisa OR a.cor ILIKE :pesquisa)")
             params["pesquisa"] = f"%{pesquisa.strip()}%"
+        if data_inicio:
+            filtros.append("p.data_avistamento >= CAST(:data_inicio AS date)")
+            params["data_inicio"] = data_inicio
+        if data_fim:
+            filtros.append(
+                "p.data_avistamento < CAST(:data_fim AS date) + INTERVAL '1 day'"
+            )
+            params["data_fim"] = data_fim
         onde = ("WHERE " + " AND ".join(filtros)) if filtros else ""
         params["limite"] = max(1, min(limite, 100))
         params["offset"] = max(0, pagina - 1) * params["limite"]
         linhas = self.sessao.execute(
             text(
                 f"""
-                SELECT p.id, p.animal_id, p.titulo, p.data_avistamento, {_LOCAL},
+                SELECT p.id, pub.public_id::text AS public_id, p.animal_id, p.titulo,
+                       p.data_avistamento, {_LOCAL},
                        COALESCE(perfil.nome_exibicao, u.username::text) AS autor,
                        u.username::text AS autor_username,
                        perfil.avatar_caminho AS autor_avatar,
@@ -49,6 +59,7 @@ class PublicacaoRepository:
                        a.porte::text AS porte, a.estado::text AS estado,
                        {_PRIMEIRA_FOTO}, {_PONTOS}
                 FROM ultimos_avistamentos p
+                JOIN publicacoes pub ON pub.id = p.id
                 JOIN animais a ON a.id = p.animal_id
                 JOIN especies e ON e.id = a.especie_id
                 JOIN utilizadores u ON u.id = p.utilizador_id
@@ -70,11 +81,23 @@ class PublicacaoRepository:
             is not None
         )
 
+    def obter_id_por_public_id(self, public_id: str) -> int | None:
+        return self.sessao.execute(
+            text("SELECT id FROM publicacoes WHERE public_id = CAST(:public_id AS uuid)"),
+            {"public_id": public_id},
+        ).scalar()
+
+    def obter_public_id(self, publicacao_id: int) -> str | None:
+        return self.sessao.execute(
+            text("SELECT public_id::text FROM publicacoes WHERE id = :id"),
+            {"id": publicacao_id},
+        ).scalar()
+
     def obter_detalhe(self, publicacao_id: int) -> dict | None:
         linha = self.sessao.execute(
             text(
                 f"""
-                SELECT p.id, p.utilizador_id,
+                SELECT p.id, p.public_id::text AS public_id, p.utilizador_id,
                        COALESCE(perfil.nome_exibicao, u.username::text) AS autor,
                        u.username::text AS autor_username,
                        perfil.avatar_caminho AS autor_avatar, p.animal_id,
@@ -101,7 +124,7 @@ class PublicacaoRepository:
         linhas = self.sessao.execute(
             text(
                 f"""
-                SELECT p.id, p.titulo, p.data_avistamento, {_LOCAL}
+                SELECT p.id, p.public_id::text AS public_id, p.titulo, p.data_avistamento, {_LOCAL}
                 FROM publicacoes p
                 WHERE p.animal_id = :animal_id
                 ORDER BY p.data_avistamento, p.id

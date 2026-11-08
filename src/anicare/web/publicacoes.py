@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -41,8 +42,21 @@ def _formulario(form, estado: int = 200):
     )
 
 
-@bp.get("/<int:publicacao_id>")
-def detalhe(publicacao_id: int):
+def _id_interno(public_id: str) -> int:
+    try:
+        public_id = str(UUID(public_id))
+    except ValueError:
+        abort(404)
+    with sessao() as s:
+        publicacao_id = PublicacaoService.com_sessao(s).publicacoes.obter_id_por_public_id(public_id)
+    if publicacao_id is None:
+        abort(404)
+    return publicacao_id
+
+
+@bp.get("/<public_id>")
+def detalhe(public_id: str):
+    publicacao_id = _id_interno(public_id)
     with sessao() as s:
         publicacao = PublicacaoService.com_sessao(s).obter_detalhe(publicacao_id)
         comentarios = ComentarioService.com_sessao(s).listar(publicacao_id) if publicacao else []
@@ -84,13 +98,16 @@ def nova():
         flash(str(erro), "erro")
         return _formulario(form, 400)
 
+    with sessao() as s:
+        publicacao_public_id = PublicacaoService.com_sessao(s).publicacoes.obter_public_id(publicacao_id)
     flash("Pin adicionado.", "ok")
-    return redirect(url_for("publicacoes.detalhe", publicacao_id=publicacao_id))
+    return redirect(url_for("publicacoes.detalhe", public_id=publicacao_public_id))
 
 
-@bp.post("/<int:publicacao_id>/comentarios")
+@bp.post("/<public_id>/comentarios")
 @login_required
-def comentar(publicacao_id: int):
+def comentar(public_id: str):
+    publicacao_id = _id_interno(public_id)
     try:
         with sessao() as s:
             ComentarioService.com_sessao(s).comentar(
@@ -101,12 +118,13 @@ def comentar(publicacao_id: int):
         flash("Comentário publicado.", "ok")
     except ErroNegocio as erro:
         flash(str(erro), "erro")
-    return redirect(url_for("publicacoes.detalhe", publicacao_id=publicacao_id) + "#comentarios")
+    return redirect(url_for("publicacoes.detalhe", public_id=public_id) + "#comentarios")
 
 
-@bp.route("/<int:publicacao_id>/editar", methods=["GET", "POST"])
+@bp.route("/<public_id>/editar", methods=["GET", "POST"])
 @login_required
-def editar(publicacao_id: int):
+def editar(public_id: str):
+    publicacao_id = _id_interno(public_id)
     with sessao() as s:
         service = PublicacaoService.com_sessao(s)
         atual = service.obter_detalhe(publicacao_id)
@@ -140,25 +158,27 @@ def editar(publicacao_id: int):
                 flash(str(erro), "erro")
             else:
                 flash("Publicação atualizada.", "ok")
-                return redirect(url_for("publicacoes.detalhe", publicacao_id=publicacao_id))
+                return redirect(url_for("publicacoes.detalhe", public_id=public_id))
     return render_template("publicacoes/editar.html", p=atual)
 
 
-@bp.post("/<int:publicacao_id>/voto")
+@bp.post("/<public_id>/voto")
 @login_required
-def votar(publicacao_id: int):
+def votar(public_id: str):
+    publicacao_id = _id_interno(public_id)
     try:
         valor = int(request.form.get("valor", "0"))
         with sessao() as s:
             VotoService(VotoRepository(s)).votar_publicacao(current_user.id, publicacao_id, valor)
     except (ValueError, ErroNegocio) as erro:
         flash(str(erro), "erro")
-    return redirect(request.referrer or url_for("publicacoes.detalhe", publicacao_id=publicacao_id))
+    return redirect(request.referrer or url_for("publicacoes.detalhe", public_id=public_id))
 
 
-@bp.post("/<int:publicacao_id>/apagar")
+@bp.post("/<public_id>/apagar")
 @login_required
-def apagar(publicacao_id: int):
+def apagar(public_id: str):
+    publicacao_id = _id_interno(public_id)
     if not current_user.e_admin:
         abort(403)
     with sessao() as s:
@@ -168,9 +188,10 @@ def apagar(publicacao_id: int):
     return redirect(url_for("mapa.inicio"))
 
 
-@bp.post("/<int:publicacao_id>/estado")
+@bp.post("/<public_id>/estado")
 @login_required
-def estado(publicacao_id: int):
+def estado(public_id: str):
+    publicacao_id = _id_interno(public_id)
     with sessao() as s:
         service = PublicacaoService.com_sessao(s)
         detalhe = service.obter_detalhe(publicacao_id)
@@ -180,7 +201,7 @@ def estado(publicacao_id: int):
             abort(403)
         service.atualizar_estado(detalhe["animal_id"], request.form.get("estado"))
     flash("Estado do animal atualizado.", "ok")
-    return redirect(url_for("publicacoes.detalhe", publicacao_id=publicacao_id))
+    return redirect(url_for("publicacoes.detalhe", public_id=public_id))
 
 
 @bp.post("/comentarios/<int:comentario_id>/apagar")
@@ -194,9 +215,10 @@ def apagar_comentario(comentario_id: int):
     return redirect(request.referrer or url_for("mapa.inicio"))
 
 
-@bp.post("/<int:publicacao_id>/comentarios/<int:comentario_id>/responder")
+@bp.post("/<public_id>/comentarios/<int:comentario_id>/responder")
 @login_required
-def responder(publicacao_id: int, comentario_id: int):
+def responder(public_id: str, comentario_id: int):
+    publicacao_id = _id_interno(public_id)
     try:
         with sessao() as s:
             ComentarioService.com_sessao(s).comentar(
@@ -206,7 +228,7 @@ def responder(publicacao_id: int, comentario_id: int):
         flash("Resposta publicada.", "ok")
     except ErroNegocio as erro:
         flash(str(erro), "erro")
-    return redirect(url_for("publicacoes.detalhe", publicacao_id=publicacao_id) + "#comentarios")
+    return redirect(url_for("publicacoes.detalhe", public_id=public_id) + "#comentarios")
 
 
 @bp.post("/comentarios/<int:comentario_id>/voto")

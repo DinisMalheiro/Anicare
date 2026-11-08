@@ -30,6 +30,18 @@ h2 { font-size: 1.15rem; margin: 1.25rem 0 .5rem; }
 .topo a, .topo .ligacao { color: #fff; text-decoration: none; }
 .topo .marca { font-weight: 700; font-size: 1.2rem; }
 .topo nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.painel-notificacoes { position: relative; }
+.painel-notificacoes summary { cursor: pointer; }
+.painel-notificacoes > :not(summary) {
+  position: absolute; right: 0; top: 1.7rem; z-index: 20; min-width: 240px;
+  background: var(--cor-cartao); border: 1px solid var(--cor-borda);
+  box-shadow: 0 8px 20px #17212b33;
+}
+.painel-notificacoes a, .painel-notificacoes span {
+  display: block; padding: .45rem .7rem; color: var(--cor-texto);
+}
+.painel-notificacoes .notificacao-item { max-width: 320px; white-space: normal; }
+.painel-notificacoes a:last-child { border-top: 1px solid var(--cor-borda); }
 .topo .utilizador { opacity: .85; }
 form.inline { display: inline; margin: 0; }
 button.ligacao { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
@@ -51,7 +63,6 @@ main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 .avatar-grande { width: 120px; height: 120px; }
 .botao-secundario { display: inline-block; margin: .5rem .5rem .5rem 0; padding: .55rem 1.1rem; border-radius: 6px; background: #e6edf4; text-decoration: none; }
 .imagem-vazia { display: grid; place-items: center; min-height: 220px; background: #e9eef3; color: var(--cor-suave); border-radius: 8px; margin: 1rem 0; }
-.imagem-vazia-comentario { width: 180px; min-height: 80px; margin: .5rem 0; }
 .estreito { max-width: 440px; margin: 2rem auto; }
 
 .aviso { padding: .6rem .9rem; border-radius: 8px; margin: 0 0 1rem; border: 1px solid; }
@@ -81,6 +92,10 @@ button:hover { filter: brightness(1.1); }
 .filtros { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin-bottom: .75rem; }
 .filtros label { margin: 0; }
 .filtros select { min-width: 160px; }
+.filtro-datas { display: flex; gap: .75rem; align-items: end; margin: 0; padding: .25rem .75rem .5rem; }
+.filtro-datas label { min-width: 140px; }
+.filtro-datas input { min-width: 140px; }
+.filtros button { margin-bottom: .5rem; }
 .contagem { color: var(--cor-suave); padding-bottom: .5rem; }
 
 .mapa { height: 70vh; min-height: 380px; border: 1px solid var(--cor-borda); border-radius: 10px; }

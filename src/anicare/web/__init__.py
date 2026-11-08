@@ -1,11 +1,14 @@
 """Controladores: recebem os pedidos HTTP, chamam os serviços e devolvem páginas ou JSON."""
 
+from datetime import datetime, timezone
+
 from flask import render_template, request
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
 
 from anicare.database import sessao
 from anicare.services.bloqueio_service import BloqueioService
+from anicare.repositories.mensagem_repository import MensagemRepository
 
 
 def _verificar_bloqueio():
@@ -25,6 +28,37 @@ def _data_pt(data) -> str:
     return data.astimezone().strftime("%d/%m/%Y %H:%M") if data else ""
 
 
+def _tempo_relativo(data) -> str:
+    if not data:
+        return ""
+    agora = datetime.now(timezone.utc)
+    momento = data if data.tzinfo else data.replace(tzinfo=timezone.utc)
+    segundos = max(0, int((agora - momento).total_seconds()))
+    if segundos < 60:
+        return "agora"
+    minutos = segundos // 60
+    if minutos < 60:
+        return f"há {minutos} minuto{'s' if minutos != 1 else ''}"
+    horas = minutos // 60
+    if horas < 24:
+        return f"há {horas} hora{'s' if horas != 1 else ''}"
+    dias = horas // 24
+    if dias < 30:
+        return f"há {dias} dia{'s' if dias != 1 else ''}"
+    meses = dias // 30
+    if meses < 12:
+        return "há 1 mês" if meses == 1 else f"há {meses} meses"
+    anos = dias // 365
+    return f"há {anos} ano{'s' if anos != 1 else ''}"
+
+
+def _notificacoes():
+    if not current_user.is_authenticated:
+        return {"notificacoes": [], "notificacoes_total": 0}
+    with sessao() as s:
+        return MensagemRepository(s).notificacoes(current_user.id)
+
+
 def _tratador_erro(codigo: int, titulo: str):
     def tratador(_erro):
         return render_template("erro.html", codigo=codigo, titulo=titulo), codigo
@@ -41,6 +75,8 @@ def registar(app) -> None:
 
     app.before_request(_verificar_bloqueio)
     app.add_template_filter(_data_pt, "data_pt")
+    app.add_template_filter(_tempo_relativo, "tempo_relativo")
+    app.context_processor(_notificacoes)
 
     for codigo, titulo in (
         (403, "Acesso negado"),

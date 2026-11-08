@@ -26,6 +26,8 @@ def pins():
                 request.args.get("especie_id", type=int), request.args.get("estado") or None,
                 request.args.get("q") or None,
                 max(1, request.args.get("pagina", default=1, type=int)),
+                data_inicio=request.args.get("data_inicio") or None,
+                data_fim=request.args.get("data_fim") or None,
             )
     except ErroNegocio as erro:
         return jsonify(erro=str(erro)), 400

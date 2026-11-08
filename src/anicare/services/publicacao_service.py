@@ -1,3 +1,5 @@
+from datetime import date
+
 from anicare.domain.animal import Animal, EstadoAnimal
 from anicare.domain.fotografia import Fotografia
 from anicare.domain.publicacao import Publicacao
@@ -35,21 +37,33 @@ class PublicacaoService:
         return self.animais.listar_especies()
 
     def pins_geojson(self, especie_id: int | None = None, estado: str | None = None,
-                     pesquisa: str | None = None, pagina: int = 1) -> dict:
+                     pesquisa: str | None = None, pagina: int = 1,
+                     data_inicio: str | None = None, data_fim: str | None = None) -> dict:
         """Os pins do mapa em GeoJSON: um por animal, no último avistamento."""
         if estado:
             try:
                 EstadoAnimal(estado)
             except ValueError:
                 raise ErroNegocio("Estado inválido.") from None
+        try:
+            inicio = date.fromisoformat(data_inicio) if data_inicio else None
+            fim = date.fromisoformat(data_fim) if data_fim else None
+        except ValueError:
+            raise ErroNegocio("Intervalo de datas inválido.") from None
+        if inicio and fim and inicio > fim:
+            raise ErroNegocio("A data inicial não pode ser posterior à data final.")
         features = []
-        for p in self.publicacoes.listar_pins(especie_id, estado, pesquisa, pagina=pagina):
+        for p in self.publicacoes.listar_pins(
+            especie_id, estado, pesquisa, pagina=pagina,
+            data_inicio=inicio, data_fim=fim
+        ):
             features.append(
                 {
                     "type": "Feature",
                     "geometry": {"type": "Point", "coordinates": [p["longitude"], p["latitude"]]},
                     "properties": {
                         "id": p["id"],
+                        "public_id": p["public_id"],
                         "animal_id": p["animal_id"],
                         "titulo": p["titulo"],
                         "autor": p["autor"],

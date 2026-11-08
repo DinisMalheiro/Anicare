@@ -14,7 +14,19 @@
       <a href="{{ url_for('mapa.inicio') }}">Mapa</a>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('publicacoes.nova') }}">Adicionar Pin</a>
-        <a href="{{ url_for('mensagens.caixa') }}">Mensagens</a>
+        <a href="{{ url_for('mensagens.caixa') }}">Mensagens{% if notificacoes_total %} ({{ notificacoes_total }}){% endif %}</a>
+        <details class="painel-notificacoes">
+          <summary>Notificações{% if notificacoes_total %} <strong>({{ notificacoes_total }})</strong>{% endif %}</summary>
+          {% if notificacoes %}
+            {% for notificacao in notificacoes %}
+              <a class="notificacao-item" href="{{ url_for('mensagens.conversa', username=notificacao.username) }}">
+                <strong>{{ notificacao.nome_exibicao }}</strong>: {{ notificacao.texto|truncate(70) }}
+              </a>
+            {% endfor %}
+          {% else %}
+            <span>Sem alertas.</span>
+          {% endif %}
+        </details>
         <a href="{{ url_for('perfis.ver', username=current_user.username) }}">{{ current_user.nome_exibicao }}</a>
         {% if current_user.e_admin %}<a href="{{ url_for('admin.inicio') }}">Moderação</a>{% endif %}
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">

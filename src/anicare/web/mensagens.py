@@ -16,12 +16,13 @@ def caixa():
     return render_template("mensagens/caixa.html", conversas=conversas)
 
 
-@bp.route("/<int:outro_id>", methods=["GET", "POST"])
+@bp.route("/<username>", methods=["GET", "POST"])
 @login_required
-def conversa(outro_id):
+def conversa(username):
     with sessao() as s:
         repositorio = MensagemRepository(s)
-        outro = repositorio.obter_utilizador(outro_id)
+        outro = repositorio.obter_utilizador_por_username(username)
+        outro_id = outro["id"] if outro else None
         if outro is None or outro_id == current_user.id:
             abort(404)
         if request.method == "POST":
@@ -32,7 +33,7 @@ def conversa(outro_id):
             except ErroNegocio as erro:
                 flash(str(erro), "erro")
             else:
-                return redirect(url_for("mensagens.conversa", outro_id=outro_id))
+                return redirect(url_for("mensagens.conversa", username=outro["username"]))
         repositorio.marcar_conversa_como_lida(current_user.id, outro_id)
         mensagens = repositorio.conversa(current_user.id, outro_id)
     return render_template(

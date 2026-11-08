@@ -38,6 +38,20 @@ class MensagemRepository:
         ).first()
         return dict(linha._mapping) if linha else None
 
+    def obter_utilizador_por_username(self, username: str) -> dict | None:
+        linha = self.sessao.execute(
+            text(
+                """
+                SELECT u.id, COALESCE(p.nome_exibicao, u.username) AS nome_exibicao,
+                       u.username
+                FROM utilizadores u LEFT JOIN perfis p ON p.utilizador_id = u.id
+                WHERE u.username = CAST(:username AS citext) AND u.ativo
+                """
+            ),
+            {"username": username},
+        ).first()
+        return dict(linha._mapping) if linha else None
+
     def conversa(self, utilizador_id: int, outro_id: int) -> list[dict]:
         linhas = self.sessao.execute(
             text(
@@ -89,3 +103,29 @@ class MensagemRepository:
                 """
             ), {"uid": utilizador_id, "outro": outro_id},
         )
+
+    def notificacoes(self, utilizador_id: int) -> dict:
+        linhas = self.sessao.execute(
+            text(
+                """
+                SELECT m.id, m.criado_em, m.texto, u.username,
+                       COALESCE(p.nome_exibicao, u.username) AS nome_exibicao
+                FROM mensagens m
+                JOIN utilizadores u ON u.id = m.remetente_id
+                LEFT JOIN perfis p ON p.utilizador_id = u.id
+                WHERE m.destinatario_id = :uid AND m.lida_em IS NULL
+                ORDER BY m.criado_em DESC
+                LIMIT 5
+                """
+            ),
+            {"uid": utilizador_id},
+        )
+        total = self.sessao.execute(
+            text(
+                "SELECT count(*) FROM mensagens "
+                "WHERE destinatario_id = :uid AND lida_em IS NULL"
+            ),
+            {"uid": utilizador_id},
+        ).scalar_one()
+        return {"notificacoes": [dict(linha._mapping) for linha in linhas],
+                "notificacoes_total": total}

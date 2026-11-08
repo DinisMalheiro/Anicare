@@ -16,6 +16,17 @@
   const animalInicial = parametrosPagina.get("animal");
   let primeiraVez = true;
 
+  function tempoRelativo(data) {
+    const segundos = Math.max(0, Math.floor((Date.now() - new Date(data).getTime()) / 1000));
+    if (segundos < 60) return "agora";
+    const minutos = Math.floor(segundos / 60);
+    if (minutos < 60) return "há " + minutos + " minuto" + (minutos === 1 ? "" : "s");
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24) return "há " + horas + " hora" + (horas === 1 ? "" : "s");
+    const dias = Math.floor(horas / 24);
+    return "há " + dias + " dia" + (dias === 1 ? "" : "s");
+  }
+
   // O popup é construído com textContent (nunca innerHTML): os títulos vêm dos utilizadores.
   function criarPopup(p) {
     const caixa = document.createElement("div");
@@ -51,7 +62,7 @@
     const linhas = [
       [p.especie, p.cor, p.porte].filter(Boolean).join(" · "),
       "Estado: " + p.estado,
-      "Visto em " + new Date(p.data).toLocaleString("pt-PT"),
+      tempoRelativo(p.data),
     ];
     for (const texto of linhas) {
       const par = document.createElement("p");
@@ -59,7 +70,7 @@
       caixa.appendChild(par);
     }
     const ligacao = document.createElement("a");
-    ligacao.href = "/publicacoes/" + p.id;
+    ligacao.href = "/publicacoes/" + p.public_id;
     ligacao.textContent = "Ver publicação";
     caixa.appendChild(ligacao);
     return caixa;
@@ -89,7 +100,7 @@
     }
     if (pinInicial || animalInicial) {
       const feature = dados.features.find((item) =>
-        (pinInicial && String(item.properties.id) === pinInicial) ||
+        (pinInicial && String(item.properties.public_id) === pinInicial) ||
         (animalInicial && String(item.properties.animal_id) === animalInicial)
       );
       if (feature) {
@@ -97,7 +108,7 @@
         mapa.setView([lat, lon], 16);
         geojson.eachLayer((layer) => {
           if (layer.feature &&
-              ((pinInicial && String(layer.feature.properties.id) === pinInicial) ||
+              ((pinInicial && String(layer.feature.properties.public_id) === pinInicial) ||
                (animalInicial && String(layer.feature.properties.animal_id) === animalInicial))) {
             layer.openPopup();
           }
@@ -108,5 +119,8 @@
   }
 
   formulario.addEventListener("change", carregar);
+  formulario.addEventListener("reset", function () {
+    window.setTimeout(carregar, 0);
+  });
   carregar();
 })();

@@ -19,6 +19,16 @@
         {% for valor, nome in estados %}<option value="{{ valor }}">{{ nome }}</option>{% endfor %}
       </select>
     </label>
+    <fieldset class="filtro-datas">
+      <legend>Data do avistamento</legend>
+      <label>Desde
+        <input type="date" name="data_inicio" aria-label="Data inicial">
+      </label>
+      <label>Até
+        <input type="date" name="data_fim" aria-label="Data final">
+      </label>
+    </fieldset>
+    <button type="reset" class="secundario">Limpar filtros</button>
     <span id="contagem" class="contagem"></span>
   </form>
 
