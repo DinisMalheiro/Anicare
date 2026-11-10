@@ -23,14 +23,15 @@ class AdocaoService:
             raise ErroNegocio("Escolhe entre adotar e resgatar.")
         texto = (texto or "").strip()
         if len(texto) < 10:
-            raise ErroNegocio("A descrição da adoção deve ter pelo menos 10 caracteres.")
+            raise ErroNegocio("A descrição da confirmação deve ter pelo menos 10 caracteres.")
         if len(texto) > 2000:
-            raise ErroNegocio("A descrição da adoção excede 2000 caracteres.")
+            raise ErroNegocio("A descrição da confirmação excede 2000 caracteres.")
         if not self.publicacoes.existe(publicacao_id):
             raise ErroNegocio("A publicação não existe.")
+        if ficheiro is None or not getattr(ficheiro, "filename", ""):
+            raise ErroNegocio("Envia uma fotografia para comprovar que o animal está a salvo.")
         caminho = None
-        if ficheiro is not None and getattr(ficheiro, "filename", ""):
-            caminho = self.imagens.guardar(ficheiro)
+        caminho = self.imagens.guardar(ficheiro)
         try:
             return self.adocoes.criar(publicacao_id, utilizador_id, tipo, texto, caminho)
         except Exception:

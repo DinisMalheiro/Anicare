@@ -25,3 +25,6 @@ WHERE tipo IS NULL;
 
 ALTER TABLE relatorios_adocao
     ALTER COLUMN tipo SET NOT NULL;
+
+COMMENT ON COLUMN relatorios_adocao.tipo IS
+    'Action already completed: adotar means adopted, resgatar means rescued.';

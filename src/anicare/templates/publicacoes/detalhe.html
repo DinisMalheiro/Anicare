@@ -61,25 +61,25 @@
         <button type="submit">Propor ligação</button>
       </form>
       <details class="painel-adocao">
-        <summary>Quero adotar ou resgatar este animal</summary>
+        <summary>Já adotei ou resgatei este animal</summary>
         <form method="post" enctype="multipart/form-data"
               action="{{ url_for('publicacoes.reportar_adocao', public_id=p.public_id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <label>Ação
             <select name="tipo" required>
               <option value="">Escolhe uma opção</option>
-              <option value="adotar">Quero adotar</option>
-              <option value="resgatar">Quero resgatar</option>
+              <option value="adotar">Já adotei</option>
+              <option value="resgatar">Já resgatei</option>
             </select>
           </label>
           <label>Descrição
             <textarea name="texto" minlength="10" maxlength="2000" required
-                      placeholder="Explica a tua intenção e o que sabes sobre este animal."></textarea>
+                      placeholder="Explica como o animal foi adotado ou resgatado e onde está agora."></textarea>
           </label>
           <label>Fotografia do animal
             <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp" required>
           </label>
-          <button type="submit">Publicar relatório</button>
+          <button type="submit">Publicar confirmação</button>
         </form>
       </details>
     {% endif %}
@@ -125,7 +125,7 @@
   </article>
 
   <section class="cartao relatorios-adocao" id="adocao">
-    <h2>Intenções de adoção e resgate</h2>
+    <h2>Confirmações de adoção e resgate</h2>
     {% for relatorio in p.relatorios_adocao %}
       <article class="relatorio-adocao">
         <p class="meta">
@@ -136,11 +136,11 @@
         </p>
         {% if relatorio.foto_caminho %}
           <img class="foto-relatorio" src="{{ url_for('mapa.media', caminho=relatorio.foto_caminho) }}"
-               alt="Fotografia do relatório de adoção" loading="lazy">
+               alt="Fotografia da confirmação de adoção ou resgate" loading="lazy">
         {% endif %}
         <p class="descricao">{{ relatorio.texto }}</p>
         <p class="meta">
-          {{ 'Adoção' if relatorio.tipo == 'adotar' else 'Resgate' }}
+          {{ 'Adotado' if relatorio.tipo == 'adotar' else 'Resgatado' }}
           · {% if relatorio.estado == 'confirmado' %}Aceite{% elif relatorio.estado == 'disputado' %}Disputada{% else %}Pendente{% endif %}
           {% if relatorio.estado == 'pendente' and relatorio.confirmacoes < 2 %}· {% if 2 - relatorio.confirmacoes == 1 %}falta 1 confirmação{% else %}faltam {{ 2 - relatorio.confirmacoes }} confirmações{% endif %}{% endif %}
           · {{ relatorio.confirmacoes }} confirmação{% if relatorio.confirmacoes != 1 %}s{% endif %}
@@ -157,7 +157,7 @@
         {% endif %}
       </article>
     {% else %}
-      <p>Ainda não existem intenções de adoção ou resgate.</p>
+      <p>Ainda não existem confirmações de adoção ou resgate.</p>
     {% endfor %}
   </section>
 

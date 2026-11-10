@@ -175,7 +175,7 @@ def reportar_adocao(public_id: str):
                 request.form.get("texto"),
                 request.files.get("fotografia"),
             )
-        flash("Relatório de adoção publicado.", "ok")
+        flash("Confirmação de adoção ou resgate publicada.", "ok")
     except ErroNegocio as erro:
         flash(str(erro), "erro")
     return redirect(url_for("publicacoes.detalhe", public_id=public_id) + "#adocao")

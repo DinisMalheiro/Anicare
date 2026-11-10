@@ -229,7 +229,7 @@ def main() -> None:
             (posts[0], "adotar", "Conheço esta zona e tenho condições para acolher o animal."),
             (posts[2], "resgatar", "Posso transportar o animal para um abrigo parceiro."),
             (posts[4], "resgatar", "Tenho contacto com uma associação que pode ajudar."),
-            (posts[5], "adotar", "Quero ajudar a encontrar uma família responsável."),
+            (posts[5], "adotar", "O animal está comigo e foi entregue a uma família responsável."),
         ]
         report_ids = []
         for post_id, report_type, description in reports:
@@ -296,7 +296,7 @@ def main() -> None:
         for sender, recipient, body, read in [
             ("ana.voluntaria", "bruno.resgate", "Conseguiste confirmar o cão castanho?", False),
             ("bruno.resgate", "ana.voluntaria", "Sim, parece ser o mesmo animal.", True),
-            ("carla.adocao", "vitoria.adota", "A intenção de adoção ficou pendente.", False),
+            ("carla.adocao", "vitoria.adota", "A confirmação de adoção ficou pendente.", False),
             ("admin.debug", "ana.voluntaria", "Mensagem de teste do administrador.", False),
         ]:
             connection.execute(

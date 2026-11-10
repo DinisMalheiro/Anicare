@@ -204,6 +204,9 @@ CREATE TABLE IF NOT EXISTS relatorios_adocao (
     criado_em timestamptz NOT NULL DEFAULT now()
 );
 
+COMMENT ON COLUMN relatorios_adocao.tipo IS
+    'Action already completed: adotar means adopted, resgatar means rescued.';
+
 CREATE TABLE IF NOT EXISTS votos_relatorios_adocao (
     relatorio_id bigint NOT NULL REFERENCES relatorios_adocao (id) ON DELETE CASCADE,
     utilizador_id bigint NOT NULL REFERENCES utilizadores (id) ON DELETE CASCADE,

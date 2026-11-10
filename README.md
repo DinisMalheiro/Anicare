@@ -9,14 +9,31 @@ communication.
 
 
 
+## Upcoming versions
+
+### Alpha 2.0: — Future
+- application reorganization ui.
+- User settings and dark mode.
+- Global chat for different countries.?
+- Security analisis needed!
+- Report coment/post/message/pins...
+- env variables for confirmation limits for pin relation and adoptions
+- Lost Animals creation pin
+- "bouble filter on side of map as diferent mode? lost, seen on street, pending votes, saved"
+- Adopt from other owner pin " bouble adopt animal.
+- change to add pin for lost or rescued dogs to adopt.
+- maeby change rescue or adopt to both?
+
+- About us
+- How does this work tutorial
+- Patreon
 
 ## Version history
 
-## Upcoming versions — in development
+### Alpha 1.3.1
 
-- Alpha 2.0: application reorganization.
-- User settings and dark mode.
-- Global chat for different countries.?
+- Hotfix, updated readme & ui texts
+
 
 ### Alpha 1.3
 
@@ -24,8 +41,9 @@ communication.
 - Community confirmations and disputes for links.
 - Map lines between linked pins.
 - Unified related-pins list without duplicates.
-- Public adoption or rescue intentions with a photo and description.
-- Confirmations and disputes for intentions.
+- Public confirmations that an animal was already adopted or rescued, with a
+  photo and description.
+- Community confirmations and disputes for adoption or rescue claims.
 - Derived states: pending, adopted and rescued.
 - A confirmed state propagates across linked pins for the same animal.
 - Development data with 15 accounts and multiple scenarios.
