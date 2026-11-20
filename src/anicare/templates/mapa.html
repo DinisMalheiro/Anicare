@@ -1,44 +1,135 @@
 {% extends "base.html" %}
 {% block titulo %}Mapa{% endblock %}
+{% block classe_corpo %}pagina-mapa{% endblock %}
+{% block topo %}{% endblock %}
 
 {% block cabecalho %}
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
 {% endblock %}
 
 {% block conteudo %}
-  <form id="filtros" class="filtros">
-    <label>Espécie
-      <select name="especie_id">
-        <option value="">Todas</option>
-        {% for e in especies %}<option value="{{ e.id }}">{{ e.nome }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>Estado
-      <select name="estado">
-        <option value="">Todos</option>
-        {% for valor, nome in estados %}<option value="{{ valor }}">{{ nome }}</option>{% endfor %}
-      </select>
-    </label>
-    <fieldset class="filtro-datas">
-      <legend>Data do avistamento</legend>
-      <label>Desde
-        <input type="date" name="data_inicio" aria-label="Data inicial">
-      </label>
-      <label>Até
-        <input type="date" name="data_fim" aria-label="Data final">
-      </label>
-    </fieldset>
-    <button type="reset" class="secundario">Limpar filtros</button>
-    <span id="contagem" class="contagem"></span>
-  </form>
-
-  <div id="mapa" class="mapa" role="application" aria-label="Mapa de animais"></div>
-  <p class="legenda-mapa">
-    <span class="pin-individual">Pin individual</span>
-    <span class="pin-agrupado">Pin ligado</span>
-    <span class="linha-valida">Ligação confirmada</span>
-    <span class="linha-pendente">Ligação pendente</span>
-  </p>
+  <div class="interface-mapa">
+    {% if current_user.is_authenticated %}
+      <div class="barra-perfil-mapa" aria-label="Conta do utilizador">
+        <button type="button" class="perfil-conta-mapa" id="abrir-perfil"
+                aria-label="Abrir perfil" title="Abrir perfil"
+                data-url="{{ url_for('perfis.ver', username=current_user.username, drawer=1) }}">
+          <img src="{{ url_for('perfis.avatar', username=current_user.username) }}"
+               alt="" aria-hidden="true">
+          <span>
+            <strong>{{ current_user.nome_exibicao }}</strong>
+            <small>@{{ current_user.username }}</small>
+          </span>
+        </button>
+        <button type="button" class="acao-conta-mapa" id="abrir-mensagens"
+                aria-label="Mensagens" title="Mensagens"
+                data-url="{{ url_for('mensagens.caixa', drawer=1) }}">
+          <span aria-hidden="true">✉</span>
+          {% if notificacoes_total %}<b>{{ notificacoes_total }}</b>{% endif %}
+        </button>
+        <button type="button" class="acao-conta-mapa" id="abrir-alertas"
+                aria-label="Notificações" title="Notificações">
+          <span aria-hidden="true">🔔</span>
+          {% if notificacoes_total %}<b>{{ notificacoes_total }}</b>{% endif %}
+        </button>
+      </div>
+    {% else %}
+      <div class="barra-entrada-mapa">
+        <a href="{{ url_for('auth.login') }}">Entrar</a>
+        <a class="secundario" href="{{ url_for('auth.registo') }}">Criar conta</a>
+      </div>
+    {% endif %}
+    <aside class="painel-filtros" id="painel-filtros" aria-label="Filtros do mapa">
+      <div class="painel-cabecalho">
+        <div>
+          <span class="eyebrow">Explorar</span>
+          <h1>Animais perto de ti</h1>
+        </div>
+        <button type="button" class="botao-voltar fechar-filtros" id="fechar-filtros" aria-label="Fechar explorar" title="Voltar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+      </div>
+      <form id="filtros" class="filtros">
+        <label for="pesquisa-mapa">Pesquisar por título
+          <span class="campo-pesquisa">
+            <span aria-hidden="true">⌕</span>
+            <input id="pesquisa-mapa" type="search" name="q" placeholder="Título da publicação">
+          </span>
+        </label>
+        <label>Espécie
+          <select name="especie_id">
+            <option value="">Todas</option>
+            {% for e in especies %}<option value="{{ e.id }}">{{ e.nome }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Estado
+          <select name="estado">
+            <option value="">Todos</option>
+            {% for valor, nome in estados %}<option value="{{ valor }}">{{ nome }}</option>{% endfor %}
+          </select>
+        </label>
+        <fieldset class="filtro-datas">
+          <legend>Data do avistamento</legend>
+          <label>Desde
+            <span class="campo-data"><input type="date" name="data_inicio" aria-label="Data inicial"></span>
+          </label>
+          <label>Até
+            <span class="campo-data"><input type="date" name="data_fim" aria-label="Data final"></span>
+          </label>
+        </fieldset>
+        <button type="reset" class="botao-secundario botao-largura">Limpar filtros</button>
+      </form>
+      <div class="resumo-mapa">
+        <div><span class="ponto-contagem" aria-hidden="true"></span><span id="contagem" class="contagem">A carregar...</span></div>
+      </div>
+      <div class="legenda-mapa">
+        <span><i class="legenda-pin perdido"></i> Pendente</span>
+        <span><i class="legenda-pin avistado"></i> Avistado</span>
+        <span><i class="legenda-pin seguro"></i> Recuperado</span>
+      </div>
+    </aside>
+    <div id="mapa" class="mapa" role="application" aria-label="Mapa de animais"></div>
+    <aside class="painel-detalhe" id="painel-detalhe" aria-label="Detalhes do pin" aria-hidden="true">
+      <button type="button" class="botao-voltar fechar-detalhe" id="fechar-detalhe" aria-label="Fechar detalhes" title="Voltar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+      <div id="conteudo-detalhe"></div>
+    </aside>
+    <aside class="painel-drawer" id="painel-drawer" aria-label="Painel lateral" aria-hidden="true">
+      <div class="drawer-cabecalho">
+        <strong id="drawer-titulo">Painel</strong>
+        <button type="button" class="botao-voltar botao-voltar-direita" id="fechar-drawer" aria-label="Fechar painel" title="Voltar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+      </div>
+      <div class="drawer-alertas" id="drawer-alertas" hidden>
+        {% if notificacoes %}
+          {% for notificacao in notificacoes|reverse %}
+            <button type="button" class="alerta-drawer"
+                    data-url="{{ url_for('mensagens.conversa', username=notificacao.username, drawer=1) }}">
+              <span class="alerta-ponto" aria-hidden="true"></span>
+              <span>
+                <strong>{{ notificacao.nome_exibicao }}</strong>
+                <small>{{ notificacao.texto|truncate(90) }}</small>
+              </span>
+            </button>
+          {% endfor %}
+        {% else %}
+          <p class="drawer-vazio">Sem novas notificações.</p>
+        {% endif %}
+      </div>
+      <div class="drawer-conteudo" id="drawer-conteudo" aria-live="polite"></div>
+    </aside>
+    <div class="barra-acoes-mapa">
+      <button type="button" class="botao-controle" id="abrir-filtros" aria-label="Abrir filtros"><span aria-hidden="true">≡</span> Filtros</button>
+      <button type="button" class="botao-controle" id="ir-localizacao" aria-label="Ir para minha localização" title="Ir para minha localização">
+        <span aria-hidden="true">⌖</span> Minha localização
+      </button>
+      {% if current_user.is_authenticated %}
+        <a class="botao-principal" href="{{ url_for('publicacoes.nova') }}"><span aria-hidden="true">＋</span> Adicionar pin</a>
+      {% else %}
+        <a class="botao-principal" href="{{ url_for('auth.login') }}"><span aria-hidden="true">＋</span> Adicionar pin</a>
+      {% endif %}
+    </div>
+    {% if current_user.is_authenticated %}
+      <button type="button" class="botao-definicoes-mapa" id="abrir-definicoes"
+              aria-label="Definições" title="Definições">⚙</button>
+    {% endif %}
+  </div>
 {% endblock %}
 
 {% block scripts %}

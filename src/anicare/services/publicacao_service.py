@@ -39,7 +39,9 @@ class PublicacaoService:
 
     def pins_geojson(self, especie_id: int | None = None, estado: str | None = None,
                      pesquisa: str | None = None, pagina: int = 1,
-                     data_inicio: str | None = None, data_fim: str | None = None) -> dict:
+                     data_inicio: str | None = None, data_fim: str | None = None,
+                     norte: float | None = None, sul: float | None = None,
+                     este: float | None = None, oeste: float | None = None) -> dict:
         """Os pins do mapa em GeoJSON: um por animal, no último avistamento."""
         if estado:
             if estado not in {"avistado", "resgatado", "adotado", "pendente"}:
@@ -54,7 +56,8 @@ class PublicacaoService:
         features = []
         for p in self.publicacoes.listar_pins(
             especie_id, estado, pesquisa, pagina=pagina,
-            data_inicio=inicio, data_fim=fim
+            data_inicio=inicio, data_fim=fim,
+            norte=norte, sul=sul, este=este, oeste=oeste,
         ):
             features.append(
                 {

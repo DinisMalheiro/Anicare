@@ -52,7 +52,8 @@ class PublicacaoRepository:
     def listar_pins(
         self, especie_id: int | None = None, estado: str | None = None,
         pesquisa: str | None = None, limite: int = 100, pagina: int = 1,
-        data_inicio=None, data_fim=None
+        data_inicio=None, data_fim=None,
+        norte=None, sul=None, este=None, oeste=None,
     ) -> list[dict]:
         """Um pin por animal: usa SEMPRE a vista ultimos_avistamentos (sem repetições)."""
         filtros, params = [], {}
@@ -67,8 +68,14 @@ class PublicacaoRepository:
             )
             params["estado"] = estado
         if pesquisa:
-            filtros.append("(p.titulo ILIKE :pesquisa OR p.descricao ILIKE :pesquisa OR a.cor ILIKE :pesquisa)")
+            filtros.append("p.titulo ILIKE :pesquisa")
             params["pesquisa"] = f"%{pesquisa.strip()}%"
+        if norte is not None and sul is not None and este is not None and oeste is not None:
+            filtros.append(
+                "ST_Intersects(p.localizacao::geometry, "
+                "ST_MakeEnvelope(:oeste, :sul, :este, :norte, 4326))"
+            )
+            params.update(norte=norte, sul=sul, este=este, oeste=oeste)
         if data_inicio:
             filtros.append("p.data_avistamento >= CAST(:data_inicio AS date)")
             params["data_inicio"] = data_inicio

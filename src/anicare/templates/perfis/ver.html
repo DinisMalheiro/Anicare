@@ -6,9 +6,9 @@
   <h1>{{ perfil.nome_exibicao or perfil.username }}</h1>
   {% if perfil.bio %}<p class="descricao">{{ perfil.bio }}</p>{% else %}<p>Este utilizador ainda não tem biografia.</p>{% endif %}
   {% if current_user.is_authenticated and current_user.id == perfil.id %}
-    <a href="{{ url_for('perfis.editar') }}">Editar perfil</a>
+    <a href="{{ url_for('perfis.editar', drawer=1) if request.args.get('drawer') else url_for('perfis.editar') }}">Editar perfil</a>
   {% elif current_user.is_authenticated %}
-    <a href="{{ url_for('mensagens.conversa', username=perfil.username) }}">Enviar mensagem</a>
+    <a href="{{ url_for('mensagens.conversa', username=perfil.username, drawer=1) if request.args.get('drawer') else url_for('mensagens.conversa', username=perfil.username) }}">Enviar mensagem</a>
   {% endif %}
 </section>
 {% endblock %}

@@ -7,16 +7,21 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block cabecalho %}{% endblock %}
 </head>
-<body>
+<body class="{% block classe_corpo %}{% endblock %}">
+  {% block topo %}
+  {% if not request.args.get('drawer') %}
   <header class="topo">
-    <a class="marca" href="{{ url_for('mapa.inicio') }}">AniCare</a>
-    <nav>
-      <a href="{{ url_for('mapa.inicio') }}">Mapa</a>
+    <a class="marca" href="{{ url_for('mapa.inicio') }}" aria-label="AniCare - Mapa">
+      <span class="marca-simbolo" aria-hidden="true">AC</span>
+      <span>AniCare</span>
+    </a>
+    <nav class="navegacao-principal" aria-label="Navegação principal">
+      <a href="{{ url_for('mapa.inicio') }}"><span aria-hidden="true">⌖</span> Mapa</a>
       {% if current_user.is_authenticated %}
-        <a href="{{ url_for('publicacoes.nova') }}">Adicionar Pin</a>
-        <a href="{{ url_for('mensagens.caixa') }}">Mensagens{% if notificacoes_total %} ({{ notificacoes_total }}){% endif %}</a>
+        <a href="{{ url_for('publicacoes.nova') }}"><span aria-hidden="true">＋</span> Adicionar pin</a>
+        <a href="{{ url_for('mensagens.caixa') }}"><span aria-hidden="true">✉</span> Mensagens{% if notificacoes_total %} <b>{{ notificacoes_total }}</b>{% endif %}</a>
         <details class="painel-notificacoes">
-          <summary>Notificações{% if notificacoes_total %} <strong>({{ notificacoes_total }})</strong>{% endif %}</summary>
+          <summary><span aria-hidden="true">◉</span> Notificações{% if notificacoes_total %} <b>{{ notificacoes_total }}</b>{% endif %}</summary>
           {% if notificacoes %}
             {% for notificacao in notificacoes %}
               <a class="notificacao-item" href="{{ url_for('mensagens.conversa', username=notificacao.username) }}">
@@ -39,6 +44,8 @@
       {% endif %}
     </nav>
   </header>
+  {% endif %}
+  {% endblock %}
 
   {% with mensagens = get_flashed_messages(with_categories=true) %}
     {% if mensagens %}

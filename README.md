@@ -30,13 +30,13 @@ communication.
 
 ## Version history
 
-### Alpha 1.3.1
+### Alpha 1.4.0
+- ui menu overhaul
 
+### Alpha 1.3.1
 - Hotfix, updated readme & ui texts
 
-
 ### Alpha 1.3
-
 - Links between pins for the same animal.
 - Community confirmations and disputes for links.
 - Map lines between linked pins.
@@ -49,7 +49,6 @@ communication.
 - Development data with 15 accounts and multiple scenarios.
 
 ### Alpha 1.2
-
 - Notifications for unread messages.
 - Relative dates, such as “2 days ago”.
 - Map filters by start and end date.
@@ -59,20 +58,17 @@ communication.
 - Removed image placeholders from comments.
 
 ### Alpha 1.1
-
 - Social features, profiles and public names.
 - Comments, replies, votes and private messages.
 - Editable profiles and public identity across content.
 
 ### Alpha 1.0
-
 - Creation of sighting pins.
 - Animals, species, locations and photos.
 - Map with pins and basic search.
 - Initial animal status.
 
 ### Before the Alpha versions
-
 - Login and account registration.
 - First web application and pin tests.
 - Core domain classes.
@@ -80,9 +76,7 @@ communication.
 - Initial commit.
 
 ## Database helpers
-
 ### Create the database schema
-
 1. Create an empty PostgreSQL database in pgAdmin, for example `anicare_bd`.
 2. Make sure the PostgreSQL installation has the PostGIS extension available.
 3. Open `docs/schema.sql` in the pgAdmin Query Tool.

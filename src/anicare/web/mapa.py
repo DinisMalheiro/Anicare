@@ -31,6 +31,10 @@ def pins():
                 max(1, request.args.get("pagina", default=1, type=int)),
                 data_inicio=request.args.get("data_inicio") or None,
                 data_fim=request.args.get("data_fim") or None,
+                norte=request.args.get("norte", type=float),
+                sul=request.args.get("sul", type=float),
+                este=request.args.get("este", type=float),
+                oeste=request.args.get("oeste", type=float),
             )
     except ErroNegocio as erro:
         return jsonify(erro=str(erro)), 400

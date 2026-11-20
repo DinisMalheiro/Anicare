@@ -33,7 +33,10 @@ def conversa(username):
             except ErroNegocio as erro:
                 flash(str(erro), "erro")
             else:
-                return redirect(url_for("mensagens.conversa", username=outro["username"]))
+                kwargs = {"username": outro["username"]}
+                if request.args.get("drawer"):
+                    kwargs["drawer"] = 1
+                return redirect(url_for("mensagens.conversa", **kwargs))
         repositorio.marcar_conversa_como_lida(current_user.id, outro_id)
         mensagens = repositorio.conversa(current_user.id, outro_id)
     return render_template(

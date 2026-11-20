@@ -60,5 +60,8 @@ def editar():
                         ImagemService().apagar(antigo)
                     current_user.nome_exibicao = nome
                     flash("Perfil atualizado.", "ok")
-                    return redirect(url_for("perfis.ver", username=current_user.username))
+                    kwargs = {"username": current_user.username}
+                    if request.args.get("drawer"):
+                        kwargs["drawer"] = 1
+                    return redirect(url_for("perfis.ver", **kwargs))
     return render_template("perfis/editar.html", perfil=perfil or {})
