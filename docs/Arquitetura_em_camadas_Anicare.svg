@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 1100 680">
+  <!-- Generator: Adobe Illustrator 29.8.1, SVG Export Plug-In . SVG Version: 2.1.1 Build 2)  -->
+  <defs>
+    <style>
+      .st0 {
+        letter-spacing: -.02em;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10 {
+        isolation: isolate;
+      }
+
+      .st0, .st1, .st4, .st5, .st7, .st8, .st9, .st10 {
+        font-family: Arial-BoldMT, Arial;
+        font-weight: 700;
+      }
+
+      .st0, .st1, .st10 {
+        font-size: 14px;
+      }
+
+      .st0, .st7, .st8, .st11, .st10 {
+        fill: #1f4e79;
+      }
+
+      .st12, .st13, .st14, .st15, .st16, .st17, .st18, .st19, .st20, .st21 {
+        stroke: #1f4e79;
+      }
+
+      .st12, .st13, .st22, .st17, .st20, .st23 {
+        stroke-width: 1.5px;
+      }
+
+      .st12, .st16 {
+        fill: #eaf1f8;
+      }
+
+      .st13, .st1, .st24, .st22, .st21 {
+        fill: #fff;
+      }
+
+      .st14 {
+        stroke-width: 1.35px;
+      }
+
+      .st14, .st20 {
+        fill: #f4f8fc;
+      }
+
+      .st2 {
+        font-size: 10px;
+      }
+
+      .st2, .st3 {
+        fill: #555;
+        font-family: ArialMT, Arial;
+      }
+
+      .st22 {
+        stroke-dasharray: 5 4;
+      }
+
+      .st22, .st25 {
+        stroke: #6b7f92;
+      }
+
+      .st3, .st7 {
+        font-size: 11px;
+      }
+
+      .st15, .st19, .st23, .st25 {
+        fill: none;
+      }
+
+      .st15, .st19, .st25 {
+        stroke-width: 2px;
+      }
+
+      .st26 {
+        fill: #c0392b;
+      }
+
+      .st16, .st18, .st21 {
+        stroke-width: 1.8px;
+      }
+
+      .st4, .st5, .st9 {
+        fill: #222;
+      }
+
+      .st4, .st9 {
+        font-size: 13px;
+      }
+
+      .st17 {
+        fill: #f2c94c;
+        stroke-linejoin: round;
+      }
+
+      .st5, .st8 {
+        font-size: 12px;
+      }
+
+      .st18 {
+        fill: #dce9f5;
+      }
+
+      .st27 {
+        fill: #6b7f92;
+      }
+
+      .st19 {
+        stroke-dasharray: 6 4;
+      }
+
+      .st23 {
+        stroke: #b8c9da;
+      }
+
+      .st9 {
+        letter-spacing: -.04em;
+      }
+    </style>
+  </defs>
+  <rect class="st24" width="1100" height="680"/>
+  <g>
+    <g class="st6">
+      <text class="st4" transform="translate(73.44 40)"><tspan x="0" y="0">CAMAD</tspan></text>
+      <text class="st9" transform="translate(121.82 40)"><tspan x="0" y="0">A</tspan></text>
+      <text class="st4" transform="translate(130.73 40)"><tspan x="0" y="0" xml:space="preserve"> FRONTEND</tspan></text>
+    </g>
+    <text class="st4" transform="translate(471.6 40)"><tspan x="0" y="0">CAMADA LÓGICA / BACKEND</tspan></text>
+    <text class="st4" transform="translate(868.41 40)"><tspan x="0" y="0">CAMADA DE ARMAZENAMENTO</tspan></text>
+  </g>
+  <g>
+    <g class="st6">
+      <text class="st3" transform="translate(75.2 57)"><tspan x="0" y="0">(interface com o utilizador)</tspan></text>
+    </g>
+    <text class="st3" transform="translate(526.49 57)"><tspan x="0" y="0">(Python / Flask)</tspan></text>
+    <text class="st3" transform="translate(883.08 57)"><tspan x="0" y="0">(PostgreSQL + PostGIS + ficheiros)</tspan></text>
+  </g>
+  <rect class="st20" x="30" y="70" width="220" height="250" rx="10" ry="10"/>
+  <g>
+    <circle class="st21" cx="128.94" cy="100" r="11"/>
+    <path class="st21" d="M108.94,135c0-12.67,6.67-19,20-19s20,6.33,20,19h-40Z"/>
+  </g>
+  <g>
+    <g class="st6">
+      <text class="st5" transform="translate(112.67 162)"><tspan x="0" y="0">Utilizador</tspan></text>
+    </g>
+    <g class="st6">
+      <text class="st3" transform="translate(84.36 177)"><tspan x="0" y="0">(visitante ou registado)</tspan></text>
+    </g>
+  </g>
+  <rect class="st13" x="50" y="190" width="180" height="94" rx="8" ry="8"/>
+  <g>
+    <text class="st5" transform="translate(101.65 210)"><tspan x="0" y="0">Interface web</tspan></text>
+    <text class="st3" transform="translate(65.72 229)"><tspan x="0" y="0">HTML/CSS gerado com Jinja2</tspan></text>
+    <text class="st3" transform="translate(81.01 243)"><tspan x="0" y="0">pelo Flask (no servidor);</tspan></text>
+    <text class="st3" transform="translate(91.54 260)"><tspan x="0" y="0">JavaScript + Leaflet</tspan></text>
+    <text class="st3" transform="translate(106.36 274)"><tspan x="0" y="0">no navegador</tspan></text>
+  </g>
+  <g class="st6">
+    <text class="st7" transform="translate(99.35 305)"><tspan x="0" y="0">Navegador web</tspan></text>
+  </g>
+  <rect class="st22" x="40" y="350" width="200" height="50" rx="8" ry="8"/>
+  <g class="st6">
+    <text class="st5" transform="translate(68.32 371)"><tspan x="0" y="0">OpenStreetMap (externo)</tspan></text>
+  </g>
+  <g class="st6">
+    <text class="st3" transform="translate(66.63 388)"><tspan x="0" y="0">fornece os mosaicos do mapa</tspan></text>
+  </g>
+  <path class="st27" d="M131.18,330.04l5.04-10.08,5.04,10.08h-10.08,0Z"/>
+  <path class="st27" d="M131.18,339.96l5.04,10.08,5.04-10.08h-10.08,0Z"/>
+  <line class="st25" x1="136.22" y1="330.04" x2="136.22" y2="339.96"/>
+  <g>
+    <path class="st26" d="M166.41,129.5c-8-9-12-14-12-19,0-6.63,5.37-12,12-12s12,5.37,12,12c0,5-4,10-12,19Z"/>
+    <circle class="st24" cx="166.41" cy="110.5" r="4"/>
+  </g>
+  <text class="st2" transform="translate(150 343)"><tspan x="0" y="0">Leaflet: mosaicos do mapa</tspan></text>
+  <rect class="st14" x="330" y="70" width="470" height="460" rx="9.03" ry="9.03"/>
+  <rect class="st13" x="340" y="84" width="250" height="82" rx="7" ry="7"/>
+  <rect class="st13" x="340" y="206" width="250" height="64" rx="7" ry="7"/>
+  <rect class="st13" x="340" y="322" width="250" height="56" rx="7" ry="7"/>
+  <rect class="st13" x="340" y="438" width="250" height="56" rx="7" ry="7"/>
+  <rect class="st13" x="650" y="206" width="135" height="64" rx="7" ry="7"/>
+  <rect class="st12" x="650" y="300" width="135" height="70" rx="7" ry="7"/>
+  <g>
+    <text class="st4" transform="translate(382.29 104)"><tspan x="0" y="0">Rotas/Controladores Flask</tspan></text>
+    <text class="st4" transform="translate(384.77 120)"><tspan x="0" y="0">(HTML + endpoints JSON)</tspan></text>
+    <text class="st4" transform="translate(401.78 228)"><tspan x="0" y="0">Serviços de negócio</tspan></text>
+    <text class="st4" transform="translate(394.93 344)"><tspan x="0" y="0">Repositórios de dados</tspan></text>
+    <text class="st4" transform="translate(424.54 460)"><tspan x="0" y="0">SQLAlchemy</tspan></text>
+    <text class="st5" transform="translate(673.47 228)"><tspan x="0" y="0">ImagemService</tspan></text>
+    <text class="st5" transform="translate(664.17 322)"><tspan x="0" y="0">Domínio / Modelos</tspan></text>
+  </g>
+  <g>
+    <text class="st3" transform="translate(371.98 139)"><tspan x="0" y="0">A maioria renderiza HTML com Jinja2;</tspan></text>
+    <text class="st3" transform="translate(379.71 153)"><tspan x="0" y="0">as rotas do mapa devolvem JSON.</tspan></text>
+    <text class="st3" transform="translate(387.64 246)"><tspan x="0" y="0">operações e regras de negócio,</tspan></text>
+    <text class="st3" transform="translate(404.46 260)"><tspan x="0" y="0">validação e autenticação</tspan></text>
+    <text class="st3" transform="translate(372.97 362)"><tspan x="0" y="0">Consultas e escrita na base de dados</tspan></text>
+    <text class="st3" transform="translate(371.45 478)"><tspan x="0" y="0">Gere ligações/sessões e executa SQL</tspan></text>
+    <text class="st3" transform="translate(674.09 246)"><tspan x="0" y="0">fotos e miniaturas</tspan></text>
+    <text class="st3" transform="translate(672.86 340)"><tspan x="0" y="0">Entidades Python,</tspan></text>
+    <text class="st3" transform="translate(668.89 354)"><tspan x="0" y="0">enums e validações</tspan></text>
+  </g>
+  <line class="st15" x1="465" y1="166" x2="465" y2="194.8"/>
+  <path class="st11" d="M459.4,194.8l5.6,11.2,5.6-11.2h-11.2Z"/>
+  <text class="st2" transform="translate(477 190)"><tspan x="0" y="0">chama</tspan></text>
+  <line class="st15" x1="465" y1="270" x2="465" y2="310.8"/>
+  <path class="st11" d="M459.4,310.8l5.6,11.2,5.6-11.2h-11.2Z"/>
+  <text class="st2" transform="translate(477 300)"><tspan x="0" y="0">pede dados</tspan></text>
+  <line class="st15" x1="465" y1="378" x2="465" y2="426.8"/>
+  <path class="st11" d="M459.4,426.8l5.6,11.2,5.6-11.2h-11.2Z"/>
+  <text class="st2" transform="translate(477 412)"><tspan x="0" y="0">usa</tspan></text>
+  <line class="st15" x1="590" y1="238" x2="638.8" y2="238"/>
+  <path class="st11" d="M638.8,232.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  <text class="st2" transform="translate(611.94 230)"><tspan x="0" y="0">usa</tspan></text>
+  <polyline class="st19" points="590 254 620 254 620 335 638.8 335"/>
+  <path class="st11" d="M638.8,329.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  <text class="st2" transform="translate(626 298)"><tspan x="0" y="0">usa</tspan></text>
+  <line class="st19" x1="590" y1="357" x2="638.8" y2="357"/>
+  <path class="st11" d="M638.8,351.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  <text class="st2" transform="translate(611.94 372)"><tspan x="0" y="0">usa</tspan></text>
+  <line class="st15" x1="261.2" y1="125" x2="318.8" y2="125"/>
+  <path class="st11" d="M261.2,119.4l-11.2,5.6,11.2,5.6v-11.2Z"/>
+  <path class="st11" d="M328.8,119.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  <line class="st15" x1="318.8" y1="125" x2="328.8" y2="125"/>
+  <text class="st2" transform="translate(276.95 113)"><tspan x="0" y="0">HTTP</tspan></text>
+  <text class="st2" transform="translate(259.07 141)"><tspan x="0" y="0">HTML / JSON</tspan></text>
+  <rect class="st13" x="870" y="184" width="200" height="100" rx="8" ry="8"/>
+  <path class="st17" d="M882,197h12l4,5h18v17h-34v-22Z"/>
+  <text class="st5" transform="translate(952.33 213)"><tspan x="0" y="0">Fotografias</tspan></text>
+  <text class="st3" transform="translate(889 230)"><tspan x="0" y="0">(sistema de ficheiros do servidor)</tspan></text>
+  <text class="st3" transform="translate(892.66 250)"><tspan x="0" y="0">fotos e miniaturas são ficheiros;</tspan></text>
+  <text class="st3" transform="translate(887.14 264)"><tspan x="0" y="0">a BD guarda apenas os caminhos</tspan></text>
+  <line class="st15" x1="796.2" y1="238" x2="858.8" y2="238"/>
+  <path class="st11" d="M796.2,232.4l-11.2,5.6,11.2,5.6v-11.2Z"/>
+  <path class="st11" d="M858.8,232.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  <text class="st2" transform="translate(816.38 230)"><tspan x="0" y="0">ficheiros</tspan></text>
+  <rect class="st20" x="870" y="302" width="200" height="228" rx="10" ry="10"/>
+  <text class="st5" transform="translate(906.31 323)"><tspan x="0" y="0">Base de dados central</tspan></text>
+  <text class="st3" transform="translate(898.76 339)"><tspan x="0" y="0">todos os dados da aplicação:</tspan></text>
+  <text class="st3" transform="translate(886.54 353)"><tspan x="0" y="0">utilizadores, animais, publicações,</tspan></text>
+  <text class="st3" transform="translate(890.82 367)"><tspan x="0" y="0">comentários, mensagens, votos,</tspan></text>
+  <text class="st3" transform="translate(884.09 381)"><tspan x="0" y="0">bloqueios e caminhos das imagens</tspan></text>
+  <g>
+    <path class="st18" d="M910,420v80c0,8.84,26.86,16,60,16s60-7.16,60-16v-80h-120Z"/>
+    <ellipse class="st16" cx="970" cy="420" rx="60" ry="16"/>
+  </g>
+  <g class="st6">
+    <text class="st10" transform="translate(929.55 461)"><tspan x="0" y="0">PostgreSQ</tspan></text>
+    <text class="st0" transform="translate(1001.9 461)"><tspan x="0" y="0">L</tspan></text>
+  </g>
+  <g class="st6">
+    <text class="st8" transform="translate(941.49 479)"><tspan x="0" y="0">+ PostGIS</tspan></text>
+  </g>
+  <line class="st15" x1="601.2" y1="470" x2="898.8" y2="470"/>
+  <path class="st11" d="M601.2,464.4l-11.2,5.6,11.2,5.6v-11.2Z"/>
+  <path class="st11" d="M898.8,464.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  <text class="st2" transform="translate(690 462)"><tspan x="0" y="0">SQL</tspan></text>
+  <line class="st23" x1="30" y1="560" x2="1070" y2="560"/>
+  <text class="st4" transform="translate(491.86 587)"><tspan x="0" y="0">FLUXO DE DADOS</tspan></text>
+  <g>
+    <circle class="st11" cx="80" cy="635" r="16"/>
+    <text class="st1" transform="translate(76.11 640)"><tspan x="0" y="0">1</tspan></text>
+    <text class="st5" transform="translate(108 631)"><tspan x="0" y="0">Pedido do utilizador</tspan></text>
+    <text class="st3" transform="translate(108 647)"><tspan x="0" y="0">(criar pin, comentar)</tspan></text>
+    <circle class="st11" cx="430" cy="635" r="16"/>
+    <text class="st1" transform="translate(426.11 640)"><tspan x="0" y="0">2</tspan></text>
+    <text class="st5" transform="translate(458 631)"><tspan x="0" y="0">Processamento no backend</tspan></text>
+    <text class="st3" transform="translate(458 647)"><tspan x="0" y="0">(rotas, serviços e repositórios)</tspan></text>
+    <circle class="st11" cx="800" cy="635" r="16"/>
+    <text class="st1" transform="translate(796.11 640)"><tspan x="0" y="0">3</tspan></text>
+    <text class="st5" transform="translate(828 631)"><tspan x="0" y="0">Armazenamento</tspan></text>
+    <text class="st3" transform="translate(828 647)"><tspan x="0" y="0">(base de dados e fotografias)</tspan></text>
+    <line class="st15" x1="260" y1="635" x2="392.8" y2="635"/>
+    <path class="st11" d="M392.8,629.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+    <line class="st15" x1="638.8" y1="635" x2="761.8" y2="635"/>
+    <path class="st11" d="M761.8,629.4l11.2,5.6-11.2,5.6v-11.2Z"/>
+  </g>
+</svg>

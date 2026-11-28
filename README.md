@@ -6,6 +6,39 @@ and a new home. It connects citizens, volunteers, and animal welfare
 communities through geolocated sightings, shared information, and direct
 communication.
 
+## Installation (Windows)
+
+1. Install Python and PostgreSQL with PostGIS.
+2. In PowerShell, from the project folder, create and activate a virtual environment:
+
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Install the Python dependencies:
+
+   ```powershell
+   python -m pip install Flask==3.1.3
+   python -m pip install Flask-Login==0.6.3
+   python -m pip install Flask-WTF==1.3.0
+   python -m pip install Pillow==12.3.0
+   python -m pip install "psycopg[binary]==3.3.6"
+   python -m pip install python-dotenv==1.2.4
+   python -m pip install SQLAlchemy==2.1.6
+   python -m pip install pytest==9.1.1
+   ```
+
+   Or install the same pinned packages together with `python -m pip install -r requirements.txt`.
+   Gunicorn is only needed for production on Linux; it is included in `requirements.txt`.
+4. Copy `.env.example` to `.env` and set `DATABASE_URL` and `SECRET_KEY`.
+5. Create the database and run `docs/schema.sql` in pgAdmin.
+6. Start the app:
+
+   ```powershell
+   $env:PYTHONPATH = "src"
+   python -m anicare.main
+   ```
 
 
 
@@ -23,6 +56,7 @@ communication.
 - Adopt from other owner pin " bouble adopt animal.
 - change to add pin for lost or rescued dogs to adopt.
 - maeby change rescue or adopt to both?
+- join pins as merged if zoome out
 
 - About us
 - How does this work tutorial
@@ -86,13 +120,10 @@ The script creates the extensions, enum types, tables, indexes, seed roles and
 species required by the application.
 
 Run this to reset the database and create test users:
+- python scripts/reset_dev_database.py --password "DevAnicare2026!"
 
-```powershell
-python scripts/reset_dev_database.py --password "DevAnicare2026!"
-```
 
 To promote a user to the “Admin” role:
-
 ```sql
 UPDATE utilizadores
 SET role_id = (SELECT id FROM roles WHERE nome = 'administrador')

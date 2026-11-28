@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 2659 1345">
+  <!-- Generator: Adobe Illustrator 29.8.1, SVG Export Plug-In . SVG Version: 2.1.1 Build 2)  -->
+  <defs>
+    <style>
+      .st0, .st1 {
+        fill: #2c2c2a;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5 {
+        isolation: isolate;
+      }
+
+      .st0, .st4 {
+        font-family: Arial-BoldMT, Arial;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .st6 {
+        fill: #eeedfe;
+      }
+
+      .st6, .st7 {
+        stroke-width: .8px;
+      }
+
+      .st6, .st8 {
+        stroke: #534ab7;
+      }
+
+      .st9 {
+        fill: #fff;
+      }
+
+      .st1, .st2, .st3, .st5 {
+        font-family: ArialMT, Arial;
+      }
+
+      .st1, .st3 {
+        font-size: 12px;
+      }
+
+      .st10 {
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.4px;
+      }
+
+      .st10, .st11 {
+        stroke: #7f77dd;
+      }
+
+      .st10, .st11, .st12, .st13, .st8 {
+        fill: none;
+      }
+
+      .st11 {
+        stroke-dasharray: 6 4;
+      }
+
+      .st11, .st12 {
+        stroke-width: 1.3px;
+      }
+
+      .st2 {
+        fill: #5f5e5a;
+      }
+
+      .st2, .st5 {
+        font-size: 11px;
+      }
+
+      .st3, .st4 {
+        fill: #26215c;
+      }
+
+      .st12, .st13, .st7 {
+        stroke: #5f5e5a;
+      }
+
+      .st13, .st8 {
+        stroke-width: .6px;
+      }
+
+      .st7 {
+        fill: #f1efe8;
+      }
+
+      .st5 {
+        fill: #888780;
+      }
+    </style>
+  </defs>
+  <rect id="background" class="st9" width="2659" height="1345"/>
+  <g id="Transform">
+    <g id="dependencias_servicos">
+      <g id="dep_AuthService_to_Utilizador">
+        <path class="st11" d="M878,383.3h130"/>
+        <path class="st10" d="M1000,387.8l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_PublicacaoService_to_Publicacao">
+        <path class="st11" d="M874.8,708.3h27.2v71h477v-82.1h106"/>
+        <path class="st10" d="M1477,701.7l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_PublicacaoService_to_Animal">
+        <path class="st11" d="M874.8,670.3h133.2"/>
+        <path class="st10" d="M1000,674.8l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_PublicacaoService_to_Fotografia">
+        <path class="st11" d="M874.8,632.3h27.2v-104h1540"/>
+        <path class="st10" d="M2434,532.8l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_PublicacaoService_to_ImagemService">
+        <path class="st11" d="M326,843.3h24v-173h115.8"/>
+        <path class="st10" d="M334,838.8l-8,4.5,8,4.5"/>
+      </g>
+      <g id="dep_ComentarioService_to_Comentario">
+        <path class="st11" d="M878,1222.3h1020.5v-341.8h92"/>
+        <path class="st10" d="M1982.5,885l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_ComentarioService_to_Publicacao">
+        <path class="st11" d="M878,1184.3h38v-116h505v-290.5h64"/>
+        <path class="st10" d="M1477,782.3l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_ComentarioService_to_Fotografia">
+        <path class="st11" d="M878,1260.3h24v-23h1462v-639.4h78"/>
+        <path class="st10" d="M2434,602.4l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_ComentarioService_to_ImagemService">
+        <path class="st11" d="M326,883.3h24v339h106"/>
+        <path class="st10" d="M334,878.8l-8,4.5,8,4.5"/>
+      </g>
+      <g id="dep_MensagemService_to_Mensagem">
+        <path class="st11" d="M878,86h607"/>
+        <path class="st10" d="M1477,90.5l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_VotoService_to_Voto">
+        <path class="st11" d="M878,1009.3h24v-20h583"/>
+        <path class="st10" d="M1477,993.8l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_VotoService_to_Publicacao">
+        <path class="st11" d="M878,1038.3h529v-287.4h78"/>
+        <path class="st10" d="M1477,755.4l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_VotoService_to_Comentario">
+        <path class="st11" d="M878,1067.3h24v-14h982.5v-199.6h106"/>
+        <path class="st10" d="M1982.5,858.2l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_BloqueioService_to_Bloqueio">
+        <path class="st11" d="M878,513.3h501v-70.6h106"/>
+        <path class="st10" d="M1477,447.2l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_AdocaoService_to_Publicacao">
+        <path class="st11" d="M827,863.3h566v-139.3h92"/>
+        <path class="st10" d="M1477,728.5l8-4.5-8-4.5"/>
+      </g>
+      <g id="dep_AdocaoService_to_ImagemService">
+        <path class="st11" d="M326,863.3h181"/>
+        <path class="st10" d="M334,858.8l-8,4.5,8,4.5"/>
+      </g>
+    </g>
+    <g id="relacoes_dominio">
+      <path id="rel_Utilizador_cria_Publicacao_0" class="st12" d="M1152,436.7h24v13.6h217v193.2h92"/>
+      <path id="rel_Animal_aparece_em_Publicacao_1" class="st12" d="M1152,670.3h333"/>
+      <path id="rel_Publicacao_tem_Comentario_2" class="st12" d="M1703,742h24v84.9h263.5"/>
+      <path id="rel_Utilizador_escreve_Comentario_3" class="st12" d="M1152,410h24v15.3h203v-169.3h505.5v544.1h106"/>
+      <path id="rel_Comentario_respostas_Comentario" class="st12" d="M2074.5,773.3v-30h56v30"/>
+      <path id="rel_Publicacao_tem_Fotografia_5" class="st12" d="M1703,679.3h633v-127.8h106"/>
+      <path id="rel_Comentario_tem_Fotografia_6" class="st12" d="M2154.5,840.3h195.5v-265.6h92"/>
+      <path id="rel_Utilizador_envia_Mensagem_7" class="st12" d="M1152,356.7h38v-190.7h295"/>
+      <path id="rel_Utilizador_recebe_Mensagem_8" class="st12" d="M1152,330h24v-202h203v-2h106"/>
+      <path id="rel_Utilizador_cria_Bloqueio_9" class="st12" d="M1152,383.3h333"/>
+    </g>
+    <g id="classes">
+      <g id="class_Utilizador">
+        <rect class="st6" x="1008" y="303.3" width="144" height="160" rx="6" ry="6"/>
+        <text class="st4" transform="translate(1048.11 325.3)"><tspan x="0" y="0">Utilizador</tspan></text>
+        <line class="st8" x1="1008" y1="336.3" x2="1152" y2="336.3"/>
+        <text class="st3" transform="translate(1020 352.3)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(1020 370.3)"><tspan x="0" y="0">+ username: str</tspan></text>
+        <text class="st3" transform="translate(1020 388.3)"><tspan x="0" y="0">+ email: str</tspan></text>
+        <text class="st3" transform="translate(1020 406.3)"><tspan x="0" y="0">+ role: str</tspan></text>
+        <text class="st3" transform="translate(1020 424.3)"><tspan x="0" y="0">+ ativo: bool</tspan></text>
+        <line class="st8" x1="1008" y1="433.3" x2="1152" y2="433.3"/>
+        <text class="st3" transform="translate(1020 450.3)"><tspan x="0" y="0">+ e_admin(): bool</tspan></text>
+      </g>
+      <g id="class_Animal">
+        <rect class="st6" x="1008" y="585.3" width="144" height="170" rx="6" ry="6"/>
+        <text class="st4" transform="translate(1056.66 607.3)"><tspan x="0" y="0">Animal</tspan></text>
+        <line class="st8" x1="1008" y1="618.3" x2="1152" y2="618.3"/>
+        <text class="st3" transform="translate(1020 634.3)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(1020 652.3)"><tspan x="0" y="0">+ especie_id: int</tspan></text>
+        <text class="st3" transform="translate(1020 670.3)"><tspan x="0" y="0">+ nome: str</tspan></text>
+        <text class="st3" transform="translate(1020 688.3)"><tspan x="0" y="0">+ cor: str</tspan></text>
+        <text class="st3" transform="translate(1020 706.3)"><tspan x="0" y="0">+ porte: str</tspan></text>
+        <text class="st3" transform="translate(1020 724.3)"><tspan x="0" y="0">+ sexo: str</tspan></text>
+        <text class="st3" transform="translate(1020 742.3)"><tspan x="0" y="0">+ estado: str</tspan></text>
+      </g>
+      <g id="class_Publicacao">
+        <rect class="st6" x="1485" y="616.6" width="218" height="188" rx="6" ry="6"/>
+        <text class="st4" transform="translate(1557.04 638.6)"><tspan x="0" y="0">Publicacao</tspan></text>
+        <line class="st8" x1="1485" y1="649.6" x2="1703" y2="649.6"/>
+        <text class="st3" transform="translate(1497 665.6)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(1497 683.6)"><tspan x="0" y="0">+ utilizador_id: int</tspan></text>
+        <text class="st3" transform="translate(1497 701.6)"><tspan x="0" y="0">+ animal_id: int</tspan></text>
+        <text class="st3" transform="translate(1497 719.6)"><tspan x="0" y="0">+ titulo: str</tspan></text>
+        <text class="st3" transform="translate(1497 737.6)"><tspan x="0" y="0">+ descricao: str</tspan></text>
+        <text class="st3" transform="translate(1497 755.6)"><tspan x="0" y="0">+ latitude: float</tspan></text>
+        <text class="st3" transform="translate(1497 773.6)"><tspan x="0" y="0">+ longitude: float</tspan></text>
+        <text class="st3" transform="translate(1497 791.6)"><tspan x="0" y="0">+ data_avistamento: datetime</tspan></text>
+      </g>
+      <g id="class_Comentario">
+        <rect class="st6" x="1990.5" y="773.3" width="164" height="134" rx="6" ry="6"/>
+        <text class="st4" transform="translate(2033.61 795.3)"><tspan x="0" y="0">Comentario</tspan></text>
+        <line class="st8" x1="1990.5" y1="806.3" x2="2154.5" y2="806.3"/>
+        <text class="st3" transform="translate(2002.5 822.3)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(2002.5 840.3)"><tspan x="0" y="0">+ publicacao_id: int</tspan></text>
+        <text class="st3" transform="translate(2002.5 858.3)"><tspan x="0" y="0">+ utilizador_id: int</tspan></text>
+        <text class="st3" transform="translate(2002.5 876.3)"><tspan x="0" y="0">+ texto: str</tspan></text>
+        <text class="st3" transform="translate(2002.5 894.3)"><tspan x="0" y="0">+ parent_id?: int</tspan></text>
+      </g>
+      <g id="class_Fotografia">
+        <rect class="st6" x="2442" y="505.1" width="171" height="116" rx="6" ry="6"/>
+        <text class="st4" transform="translate(2493.28 527.1)"><tspan x="0" y="0">Fotografia</tspan></text>
+        <line class="st8" x1="2442" y1="538.1" x2="2613" y2="538.1"/>
+        <text class="st3" transform="translate(2454 554.1)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(2454 572.1)"><tspan x="0" y="0">+ publicacao_id?: int</tspan></text>
+        <text class="st3" transform="translate(2454 590.1)"><tspan x="0" y="0">+ comentario_id?: int</tspan></text>
+        <text class="st3" transform="translate(2454 608.1)"><tspan x="0" y="0">+ caminho: str</tspan></text>
+      </g>
+      <g id="class_Mensagem">
+        <rect class="st6" x="1485" y="46" width="178" height="160" rx="6" ry="6"/>
+        <text class="st4" transform="translate(1537.82 68)"><tspan x="0" y="0">Mensagem</tspan></text>
+        <line class="st8" x1="1485" y1="79" x2="1663" y2="79"/>
+        <text class="st3" transform="translate(1497 95)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(1497 113)"><tspan x="0" y="0">+ remetente_id: int</tspan></text>
+        <text class="st3" transform="translate(1497 131)"><tspan x="0" y="0">+ destinatario_id: int</tspan></text>
+        <text class="st3" transform="translate(1497 149)"><tspan x="0" y="0">+ texto: str</tspan></text>
+        <text class="st3" transform="translate(1497 167)"><tspan x="0" y="0">+ lida_em?: datetime</tspan></text>
+        <line class="st8" x1="1485" y1="176" x2="1663" y2="176"/>
+        <text class="st3" transform="translate(1497 193)"><tspan x="0" y="0">+ por_ler: bool</tspan></text>
+      </g>
+      <g id="class_Voto">
+        <rect class="st6" x="1485" y="949.3" width="164" height="80" rx="6" ry="6"/>
+        <text class="st4" transform="translate(1551.97 971.3)"><tspan x="0" y="0">Voto</tspan></text>
+        <line class="st8" x1="1485" y1="982.3" x2="1649" y2="982.3"/>
+        <text class="st3" transform="translate(1497 998.3)"><tspan x="0" y="0">+ utilizador_id: int</tspan></text>
+        <text class="st3" transform="translate(1497 1016.3)"><tspan x="0" y="0">+ valor: int</tspan></text>
+      </g>
+      <g id="class_Bloqueio">
+        <rect class="st6" x="1485" y="324" width="171" height="178" rx="6" ry="6"/>
+        <text class="st4" transform="translate(1540.56 346)"><tspan x="0" y="0">Bloqueio</tspan></text>
+        <line class="st8" x1="1485" y1="357" x2="1656" y2="357"/>
+        <text class="st3" transform="translate(1497 373)"><tspan x="0" y="0">+ id: int</tspan></text>
+        <text class="st3" transform="translate(1497 391)"><tspan x="0" y="0">+ criado_por: int</tspan></text>
+        <text class="st3" transform="translate(1497 409)"><tspan x="0" y="0">+ utilizador_id?: int</tspan></text>
+        <text class="st3" transform="translate(1497 427)"><tspan x="0" y="0">+ ip?: str</tspan></text>
+        <text class="st3" transform="translate(1497 445)"><tspan x="0" y="0">+ ban_motivo: str</tspan></text>
+        <text class="st3" transform="translate(1497 463)"><tspan x="0" y="0">+ expira_em: datetime</tspan></text>
+        <line class="st8" x1="1485" y1="472" x2="1656" y2="472"/>
+        <text class="st3" transform="translate(1497 489)"><tspan x="0" y="0">+ esta_ativo(): bool</tspan></text>
+      </g>
+      <g id="class_AuthService">
+        <rect class="st7" x="476" y="334.3" width="402" height="98" rx="6" ry="6"/>
+        <text class="st0" transform="translate(636.15 356.3)"><tspan x="0" y="0">AuthService</tspan></text>
+        <line class="st13" x1="476" y1="367.3" x2="878" y2="367.3"/>
+        <text class="st1" transform="translate(488 383.3)"><tspan x="0" y="0">+ registar(username: str, email: str,</tspan></text>
+        <text class="st1" transform="translate(488 401.3)"><tspan x="0" y="0">    password: str): Utilizador</tspan></text>
+        <text class="st1" transform="translate(488 419.3)"><tspan x="0" y="0">+ autenticar(username: str, password: str): Utilizador?</tspan></text>
+      </g>
+      <g id="class_PublicacaoService">
+        <rect class="st7" x="465.8" y="594.3" width="409" height="152" rx="6" ry="6"/>
+        <text class="st0" transform="translate(608.43 616.3)"><tspan x="0" y="0">PublicacaoService</tspan></text>
+        <line class="st13" x1="465.8" y1="627.3" x2="874.8" y2="627.3"/>
+        <text class="st1" transform="translate(477.8 643.3)"><tspan x="0" y="0">+ criar_avistamento(utilizador_id: int,</tspan></text>
+        <text class="st1" transform="translate(477.8 661.3)"><tspan x="0" y="0">    dados: dict, fotos: list[FileStorage]): Publicacao</tspan></text>
+        <text class="st1" transform="translate(477.8 679.3)"><tspan x="0" y="0">+ obter_detalhe(publicacao_id: int): Publicacao</tspan></text>
+        <text class="st1" transform="translate(477.8 697.3)"><tspan x="0" y="0">+ atualizar(publicacao_id: int, dados: dict): Publicacao</tspan></text>
+        <text class="st1" transform="translate(477.8 715.3)"><tspan x="0" y="0">+ atualizar_estado(publicacao_id: int,</tspan></text>
+        <text class="st1" transform="translate(477.8 733.3)"><tspan x="0" y="0">    estado: str): Publicacao</tspan></text>
+      </g>
+      <g id="class_ComentarioService">
+        <rect class="st7" x="456" y="1146.3" width="422" height="152" rx="6" ry="6"/>
+        <text class="st0" transform="translate(603.2 1168.3)"><tspan x="0" y="0">ComentarioService</tspan></text>
+        <line class="st13" x1="456" y1="1179.3" x2="878" y2="1179.3"/>
+        <text class="st1" transform="translate(468 1195.3)"><tspan x="0" y="0">+ listar(publicacao_id: int): list[Comentario]</tspan></text>
+        <text class="st1" transform="translate(468 1213.3)"><tspan x="0" y="0">+ comentar(publicacao_id: int,</tspan></text>
+        <text class="st1" transform="translate(468 1231.3)"><tspan x="0" y="0">    utilizador_id: int, texto: str,</tspan></text>
+        <text class="st1" transform="translate(468 1249.3)"><tspan x="0" y="0">    parent_id?: int, fotos: list[FileStorage]): Comentario</tspan></text>
+        <text class="st1" transform="translate(468 1267.3)"><tspan x="0" y="0">+ apagar(comentario_id: int,</tspan></text>
+        <text class="st1" transform="translate(468 1285.3)"><tspan x="0" y="0">    utilizador_id: int): None</tspan></text>
+      </g>
+      <g id="class_MensagemService">
+        <rect class="st7" x="530" y="46" width="348" height="80" rx="6" ry="6"/>
+        <text class="st0" transform="translate(642.91 68)"><tspan x="0" y="0">MensagemService</tspan></text>
+        <line class="st13" x1="530" y1="79" x2="878" y2="79"/>
+        <text class="st1" transform="translate(542 95)"><tspan x="0" y="0">+ enviar(remetente_id: int,</tspan></text>
+        <text class="st1" transform="translate(542 113)"><tspan x="0" y="0">    destinatario_id: int, texto: str): Mensagem</tspan></text>
+      </g>
+      <g id="class_VotoService">
+        <rect class="st7" x="571" y="980.3" width="307" height="116" rx="6" ry="6"/>
+        <text class="st0" transform="translate(684.56 1002.3)"><tspan x="0" y="0">VotoService</tspan></text>
+        <line class="st13" x1="571" y1="1013.3" x2="878" y2="1013.3"/>
+        <text class="st1" transform="translate(583 1029.3)"><tspan x="0" y="0">+ votar_publicacao(utilizador_id: int,</tspan></text>
+        <text class="st1" transform="translate(583 1047.3)"><tspan x="0" y="0">    publicacao_id: int, valor: int): None</tspan></text>
+        <text class="st1" transform="translate(583 1065.3)"><tspan x="0" y="0">+ votar_comentario(utilizador_id: int,</tspan></text>
+        <text class="st1" transform="translate(583 1083.3)"><tspan x="0" y="0">    comentario_id: int, valor: int): None</tspan></text>
+      </g>
+      <g id="class_BloqueioService">
+        <rect class="st7" x="524" y="482.3" width="354" height="62" rx="6" ry="6"/>
+        <text class="st0" transform="translate(646.15 504.3)"><tspan x="0" y="0">BloqueioService</tspan></text>
+        <line class="st13" x1="524" y1="515.3" x2="878" y2="515.3"/>
+        <text class="st1" transform="translate(536 531.3)"><tspan x="0" y="0">+ verificar(utilizador_id?: int, ip?: str): bool</tspan></text>
+      </g>
+      <g id="class_AdocaoService">
+        <rect class="st7" x="507" y="796.3" width="320" height="134" rx="6" ry="6"/>
+        <text class="st0" transform="translate(616.42 818.3)"><tspan x="0" y="0">AdocaoService</tspan></text>
+        <line class="st13" x1="507" y1="829.3" x2="827" y2="829.3"/>
+        <text class="st1" transform="translate(519 845.3)"><tspan x="0" y="0">+ listar(): list[Publicacao]</tspan></text>
+        <text class="st1" transform="translate(519 863.3)"><tspan x="0" y="0">+ reportar(utilizador_id: int, dados: dict,</tspan></text>
+        <text class="st1" transform="translate(519 881.3)"><tspan x="0" y="0">    fotos: list[FileStorage]): Publicacao</tspan></text>
+        <text class="st1" transform="translate(519 899.3)"><tspan x="0" y="0">+ votar(utilizador_id: int,</tspan></text>
+        <text class="st1" transform="translate(519 917.3)"><tspan x="0" y="0">    publicacao_id: int, valor: int): None</tspan></text>
+      </g>
+      <g id="class_ImagemService">
+        <rect class="st7" x="46" y="823.3" width="280" height="80" rx="6" ry="6"/>
+        <text class="st0" transform="translate(134.63 845.3)"><tspan x="0" y="0">ImagemService</tspan></text>
+        <line class="st13" x1="46" y1="856.3" x2="326" y2="856.3"/>
+        <text class="st1" transform="translate(58 872.3)"><tspan x="0" y="0">+ guardar(ficheiro: FileStorage): str</tspan></text>
+        <text class="st1" transform="translate(58 890.3)"><tspan x="0" y="0">+ apagar(caminho: str): None</tspan></text>
+      </g>
+    </g>
+    <g id="multiplicidades_e_nomes">
+      <text class="st2" transform="translate(1162.14 430.7)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1454.14 637.5)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1308.83 464.3)"><tspan x="0" y="0">cria</tspan></text>
+      <text class="st2" transform="translate(1162.14 664.3)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1454.14 664.3)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1286.82 684.3)"><tspan x="0" y="0">aparece em</tspan></text>
+      <text class="st2" transform="translate(1713.14 736)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1959.64 820.9)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1836.8 840.9)"><tspan x="0" y="0">tem</tspan></text>
+      <text class="st2" transform="translate(1162.14 404)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1959.64 794.1)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1572.99 270)"><tspan x="0" y="0">escreve</tspan></text>
+      <text class="st1" transform="translate(2076.49 737.3)"><tspan x="0" y="0">respostas</tspan></text>
+      <text class="st2" transform="translate(2051.15 765.3)"><tspan x="0" y="0">0..1</tspan></text>
+      <text class="st2" transform="translate(2135.5 765.3)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st2" transform="translate(1716.43 673.3)"><tspan x="0" y="0">0..1</tspan></text>
+      <text class="st2" transform="translate(2411.14 545.5)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(2062.5 693.3)"><tspan x="0" y="0">tem</tspan></text>
+      <text class="st2" transform="translate(2167.93 834.3)"><tspan x="0" y="0">0..1</tspan></text>
+      <text class="st2" transform="translate(2411.14 568.7)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(2288.3 854.3)"><tspan x="0" y="0">tem</tspan></text>
+      <text class="st2" transform="translate(1162.14 350.7)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1454.14 160)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1304.16 180)"><tspan x="0" y="0">envia</tspan></text>
+      <text class="st2" transform="translate(1162.14 324)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1454.14 120)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1300.15 122)"><tspan x="0" y="0">recebe</tspan></text>
+      <text class="st2" transform="translate(1162.14 377.3)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st2" transform="translate(1454.14 377.3)"><tspan x="0" y="0">0..*</tspan></text>
+      <text class="st1" transform="translate(1308.83 397.3)"><tspan x="0" y="0">cria</tspan></text>
+    </g>
+    <g id="etiquetas_dominio_servico">
+      <text id="tag_Utilizador" class="st5" transform="translate(1008 298.8)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Animal" class="st5" transform="translate(1008 580.8)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Publicacao" class="st5" transform="translate(1485 612.1)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Comentario" class="st5" transform="translate(1990.5 920.8)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Fotografia" class="st5" transform="translate(2442 500.6)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Mensagem" class="st5" transform="translate(1485 41.5)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Voto" class="st5" transform="translate(1485 944.8)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_Bloqueio" class="st5" transform="translate(1485 319.5)"><tspan x="0" y="0">domínio</tspan></text>
+      <text id="tag_AuthService" class="st5" transform="translate(476 329.8)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_PublicacaoService" class="st5" transform="translate(465.8 589.8)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_ComentarioService" class="st5" transform="translate(456 1141.8)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_MensagemService" class="st5" transform="translate(530 41.5)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_VotoService" class="st5" transform="translate(571 975.8)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_BloqueioService" class="st5" transform="translate(524 477.8)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_AdocaoService" class="st5" transform="translate(507 791.8)"><tspan x="0" y="0">serviço</tspan></text>
+      <text id="tag_ImagemService" class="st5" transform="translate(46 818.8)"><tspan x="0" y="0">serviço</tspan></text>
+    </g>
+  </g>
+</svg>
