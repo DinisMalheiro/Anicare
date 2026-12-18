@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block titulo %}Registar{% endblock %}
 {% block conteudo %}
-  <section class="cartao estreito">
-    <h1>Criar conta</h1>
+  <section class="cartao estreito cartao-autenticacao">
+    <header class="cabecalho-pagina">
+      <p class="eyebrow">Junta-te à comunidade</p>
+      <h1>Criar conta</h1>
+      <p class="texto-introdutorio">Cria uma conta para partilhar avistamentos e ajudar outros membros.</p>
+    </header>
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Username
@@ -21,8 +25,8 @@
         <input type="password" name="password2" required minlength="8" maxlength="128"
                autocomplete="new-password">
       </label>
-      <button type="submit">Registar</button>
+      <button class="botao-largura" type="submit">Criar conta</button>
     </form>
-    <p>Já tens conta? <a href="{{ url_for('auth.login') }}">Entra</a>.</p>
+    <p class="texto-rodape-formulario">Já tens conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
   </section>
 {% endblock %}

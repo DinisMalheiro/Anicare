@@ -4,7 +4,7 @@ app = create_app()
 
 
 def main() -> None:
-    app.run(debug=config.DEBUG)
+    app.run(debug=config.DEBUG, host="0.0.0.0")
 
 
 if __name__ == "__main__":

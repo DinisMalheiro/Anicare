@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block titulo %}Entrar{% endblock %}
 {% block conteudo %}
-  <section class="cartao estreito">
-    <h1>Entrar</h1>
+  <section class="cartao estreito cartao-autenticacao">
+    <header class="cabecalho-pagina">
+      <p class="eyebrow">Bem-vindo de volta</p>
+      <h1>Entrar</h1>
+      <p class="texto-introdutorio">Acede à tua conta para acompanhar os animais e falar com a comunidade.</p>
+    </header>
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ destino or '' }}">
@@ -12,8 +16,8 @@
       <label>Palavra-passe
         <input type="password" name="password" required autocomplete="current-password">
       </label>
-      <button type="submit">Entrar</button>
+      <button class="botao-largura" type="submit">Entrar</button>
     </form>
-    <p>Ainda não tens conta? <a href="{{ url_for('auth.registo') }}">Regista-te</a>.</p>
+    <p class="texto-rodape-formulario">Ainda não tens conta? <a href="{{ url_for('auth.registo') }}">Criar conta</a></p>
   </section>
 {% endblock %}

@@ -1,14 +1,33 @@
 {% extends "base.html" %}
 {% block titulo %}Administração{% endblock %}
 {% block conteudo %}
-<section class="cartao"><h1>Moderação</h1>
-<p>Os moderadores podem remover publicações e comentários diretamente nas respetivas páginas.</p>
-<form method="post" action="{{ url_for('admin.bloquear') }}">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>ID do utilizador (opcional)<input name="utilizador_id" type="number"></label>
-<label>IP ou rede (opcional)<input name="ip"></label>
-<label>Motivo<input name="motivo" required maxlength="500"></label>
-<label>Expira em (opcional)<input name="expira_em" type="datetime-local"></label>
-<button type="submit">Criar bloqueio</button>
-</form></section>
+<header class="cabecalho-pagina">
+  <p class="eyebrow">Ferramentas de administração</p>
+  <h1>Moderação</h1>
+  <p class="texto-introdutorio">Gere bloqueios de utilizadores ou endereços de rede.</p>
+</header>
+<section class="cartao cartao-moderacao">
+  <h2>Adicionar bloqueio</h2>
+  <p class="texto-suave">Preenche pelo menos o utilizador ou o IP/rede. Os campos assinalados como opcionais podem ficar vazios.</p>
+  <form method="post" action="{{ url_for('admin.bloquear') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grelha-formulario">
+      <label>ID do utilizador (opcional)
+        <input name="utilizador_id" type="number" min="1" inputmode="numeric">
+      </label>
+      <label>IP ou rede (opcional)
+        <input name="ip" type="text" placeholder="Ex.: 192.0.2.10">
+      </label>
+    </div>
+    <label>Motivo
+      <input name="motivo" required maxlength="500" placeholder="Explica o motivo do bloqueio">
+    </label>
+    <label>Data de expiração (opcional)
+      <input name="expira_em" type="datetime-local">
+    </label>
+    <div class="acoes-formulario">
+      <button type="submit">Criar bloqueio</button>
+    </div>
+  </form>
+</section>
 {% endblock %}

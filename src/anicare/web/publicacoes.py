@@ -2,7 +2,9 @@ from datetime import datetime
 from urllib.parse import urlparse
 from uuid import UUID
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for,
+)
 from flask_login import current_user, login_required
 
 from anicare.database import sessao
@@ -29,6 +31,10 @@ def _converter(valor, tipo, mensagem: str):
 def _opcional_int(valor, mensagem: str):
     valor = (valor or "").strip()
     return _converter(valor, int, mensagem) if valor else None
+
+
+def _pedido_ajax() -> bool:
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
 
 def _formulario(form, estado: int = 200):
@@ -66,9 +72,26 @@ def _public_id_from_link(valor: str) -> str:
 @bp.get("/<public_id>")
 def detalhe(public_id: str):
     publicacao_id = _id_interno(public_id)
+    paginas = {
+        "pins": request.args.get("pins", default=1, type=int),
+        "adocao_revisao": request.args.get("adocao_revisao", default=1, type=int),
+        "adocao_confirmado": request.args.get("adocao_confirmado", default=1, type=int),
+    }
     with sessao() as s:
-        publicacao = PublicacaoService.com_sessao(s).obter_detalhe(publicacao_id)
-        comentarios = ComentarioService.com_sessao(s).listar(publicacao_id) if publicacao else []
+        publicacao = PublicacaoService.com_sessao(s).obter_detalhe(
+            publicacao_id, paginas=paginas
+        )
+        if publicacao:
+            publicacao["voto_utilizador"] = (
+                VotoRepository(s).obter("publicacao", current_user.id, publicacao_id)
+                if current_user.is_authenticated else None
+            )
+        comentarios = (
+            ComentarioService.com_sessao(s).listar(
+                publicacao_id, current_user.id if current_user.is_authenticated else None
+            )
+            if publicacao else []
+        )
     if publicacao is None:
         abort(404)
     return render_template("publicacoes/detalhe.html", p=publicacao, comentarios=comentarios)
@@ -143,8 +166,8 @@ def ligar(public_id: str):
             PublicacaoService.com_sessao(s).publicacoes.criar_ligacao(
                 origem_id, destino_id, current_user.id
             )
-        flash("Ligação proposta. A comunidade pode confirmá-la no mapa.", "ok")
-    return redirect(url_for("publicacoes.detalhe", public_id=public_id))
+        flash("Pin adicionado. A comunidade pode confirmar a ligação.", "ok")
+    return redirect(url_for("publicacoes.detalhe", public_id=public_id) + "#mais-avistamentos")
 
 
 @bp.post("/ligacoes/<int:ligacao_id>/voto")
@@ -161,7 +184,14 @@ def votar_ligacao(ligacao_id: int):
         flash("Voto registado.", "ok")
     except ValueError:
         flash("Voto inválido.", "erro")
-    return redirect(request.referrer or url_for("mapa.inicio"))
+    origem = request.form.get("public_id", "")
+    try:
+        origem = str(UUID(origem))
+    except ValueError:
+        return redirect(request.referrer or url_for("mapa.inicio"))
+    return redirect(
+        url_for("publicacoes.detalhe", public_id=origem) + "#mais-avistamentos"
+    )
 
 
 @bp.post("/<public_id>/adocao")
@@ -191,7 +221,9 @@ def votar_relatorio_adocao(relatorio_id: int):
         flash("Voto registado.", "ok")
     except (ValueError, ErroNegocio) as erro:
         flash(str(erro), "erro")
-    return redirect(request.referrer or url_for("mapa.inicio"))
+    if request.referrer:
+        return redirect(request.referrer.split("#", 1)[0] + "#publicacao")
+    return redirect(url_for("mapa.inicio"))
 
 
 @bp.route("/<public_id>/editar", methods=["GET", "POST"])
@@ -242,9 +274,17 @@ def votar(public_id: str):
     try:
         valor = int(request.form.get("valor", "0"))
         with sessao() as s:
-            VotoService(VotoRepository(s)).votar_publicacao(current_user.id, publicacao_id, valor)
+            votos = VotoRepository(s)
+            VotoService(votos).votar_publicacao(current_user.id, publicacao_id, valor)
+            pontos = votos.pontos_publicacao(publicacao_id)
+            voto = votos.obter("publicacao", current_user.id, publicacao_id)
     except (ValueError, ErroNegocio) as erro:
+        if _pedido_ajax():
+            return jsonify(erro=str(erro)), 400
         flash(str(erro), "erro")
+    else:
+        if _pedido_ajax():
+            return jsonify(pontos=pontos, voto=voto)
     return redirect(request.referrer or url_for("publicacoes.detalhe", public_id=public_id))
 
 
@@ -314,9 +354,15 @@ def votar_comentario(comentario_id: int):
     try:
         valor = int(request.form.get("valor", "0"))
         with sessao() as s:
-            VotoService(VotoRepository(s)).votar_comentario(
-                current_user.id, comentario_id, valor
-            )
+            votos = VotoRepository(s)
+            VotoService(votos).votar_comentario(current_user.id, comentario_id, valor)
+            pontos = votos.pontos_comentario(comentario_id)
+            voto = votos.obter("comentario", current_user.id, comentario_id)
     except (ValueError, ErroNegocio) as erro:
+        if _pedido_ajax():
+            return jsonify(erro=str(erro)), 400
         flash(str(erro), "erro")
+    else:
+        if _pedido_ajax():
+            return jsonify(pontos=pontos, voto=voto)
     return redirect(request.referrer or url_for("mapa.inicio"))

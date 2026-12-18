@@ -1,8 +1,40 @@
 {% extends "base.html" %}
 {% block titulo %}Mensagens{% endblock %}
 {% block conteudo %}
-<section class="cartao"><h1>Mensagens</h1>
-{% for c in conversas %}<p><a href="{{ url_for('mensagens.conversa', username=c.username, drawer=1) if request.args.get('drawer') else url_for('mensagens.conversa', username=c.username) }}">{{ c.nome_exibicao }}</a> ({{ c.por_ler }} por ler)</p>
-{% else %}<p>Ainda não tens conversas.</p>{% endfor %}
+<header class="cabecalho-pagina">
+  <p class="eyebrow">Comunidade</p>
+  <h1>Mensagens</h1>
+  <p class="texto-introdutorio">As tuas conversas com outros membros da comunidade.</p>
+</header>
+<section class="cartao caixa-mensagens" aria-label="Lista de conversas">
+  {% if conversas %}
+    <ul class="lista-conversas">
+      {% for c in conversas %}
+        <li>
+          <a class="item-conversa"
+             href="{{ url_for('mensagens.conversa', username=c.username, drawer=1) if request.args.get('drawer') else url_for('mensagens.conversa', username=c.username) }}">
+            <img class="avatar avatar-pequeno"
+                 src="{{ url_for('perfis.avatar', username=c.username) }}"
+                 alt="" aria-hidden="true">
+            <span class="item-conversa-nome">
+              <strong>{{ c.nome_exibicao }}</strong>
+              <small>@{{ c.username }}</small>
+            </span>
+            {% if c.por_ler %}
+              <span class="mensagens-por-ler">
+                {{ c.por_ler }} por ler
+              </span>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="estado-vazio">
+      <h2>Ainda não tens conversas</h2>
+      <p>Quando trocares mensagens com alguém, a conversa aparece aqui.</p>
+      <a class="botao-secundario" href="{{ url_for('mapa.inicio') }}">Explorar o mapa</a>
+    </div>
+  {% endif %}
 </section>
 {% endblock %}

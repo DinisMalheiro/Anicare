@@ -39,6 +39,12 @@ class VotoRepository:
             {"uid": utilizador_id, "cid": conteudo_id},
         ).scalar()
 
+    def pontos_publicacao(self, publicacao_id: int) -> int:
+        return self._pontos("votos_publicacoes", "publicacao_id", publicacao_id)
+
+    def pontos_comentario(self, comentario_id: int) -> int:
+        return self._pontos("votos_comentarios", "comentario_id", comentario_id)
+
     def pode_votar_publicacao(self, utilizador_id: int, publicacao_id: int) -> bool:
         return self.sessao.execute(
             text(
@@ -62,6 +68,14 @@ class VotoRepository:
             ),
             {"uid": utilizador_id, "cid": conteudo_id, "valor": valor},
         )
+
+    def _pontos(self, tabela: str, coluna: str, conteudo_id: int) -> int:
+        return self.sessao.execute(
+            text(
+                f"SELECT COALESCE(SUM(valor), 0) FROM {tabela} WHERE {coluna} = :cid"
+            ),
+            {"cid": conteudo_id},
+        ).scalar_one()
 
     def _retirar(self, tabela, coluna, utilizador_id, conteudo_id):
         self.sessao.execute(

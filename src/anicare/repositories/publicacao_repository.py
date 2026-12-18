@@ -160,6 +160,63 @@ class PublicacaoRepository:
             })
         return resultado
 
+    def contar_ligacoes_da_publicacao(self, publicacao_id: int) -> int:
+        return int(
+            self.sessao.execute(
+                text(
+                    """
+                    SELECT count(*)
+                    FROM publicacao_ligacoes
+                    WHERE publicacao_id = :id OR ligada_id = :id
+                    """
+                ),
+                {"id": publicacao_id},
+            ).scalar_one()
+        )
+
+    def listar_ligacoes_da_publicacao(
+        self, publicacao_id: int, limite: int = 5, pagina: int = 1
+    ) -> list[dict]:
+        limite = max(1, min(limite, 5))
+        offset = (max(1, pagina) - 1) * limite
+        linhas = self.sessao.execute(
+            text(
+                """
+                SELECT l.id, l.publicacao_id, l.ligada_id,
+                       CAST(a.public_id AS TEXT) AS public_id_a,
+                       CAST(b.public_id AS TEXT) AS public_id_b,
+                       a.titulo AS titulo_a, b.titulo AS titulo_b,
+                       count(v.valor) FILTER (WHERE v.valor = 1) AS confirmacoes,
+                       count(v.valor) FILTER (WHERE v.valor = -1) AS disputas
+                FROM publicacao_ligacoes l
+                JOIN publicacoes a ON a.id = l.publicacao_id
+                JOIN publicacoes b ON b.id = l.ligada_id
+                LEFT JOIN votos_ligacoes v ON v.ligacao_id = l.id
+                WHERE l.publicacao_id = :id OR l.ligada_id = :id
+                GROUP BY l.id, a.public_id, b.public_id, a.titulo, b.titulo
+                ORDER BY l.id DESC
+                LIMIT :limite OFFSET :offset
+                """
+            ),
+            {"id": publicacao_id, "limite": limite, "offset": offset},
+        )
+        resultado = []
+        for linha in linhas:
+            confirmacoes = int(linha.confirmacoes)
+            disputas = int(linha.disputas)
+            estado = "pendente"
+            if confirmacoes >= 2 and confirmacoes > disputas:
+                estado = "valida"
+            elif disputas >= 2 and disputas >= confirmacoes:
+                estado = "disputada"
+            resultado.append({
+                **dict(linha._mapping),
+                "estado": estado,
+                "confirmacoes": confirmacoes,
+                "disputas": disputas,
+            })
+        return resultado
+
     def criar_ligacao(self, publicacao_id: int, ligada_id: int, utilizador_id: int) -> int:
         origem, destino = sorted((publicacao_id, ligada_id))
         return self.sessao.execute(
@@ -253,42 +310,113 @@ class PublicacaoRepository:
         )
         return [dict(linha._mapping) for linha in linhas]
 
-    def listar_pins_relacionados(self, publicacao_id: int, animal_id: int) -> list[dict]:
+    def contar_pins_relacionados(self, publicacao_id: int, animal_id: int) -> int:
+        return int(
+            self.sessao.execute(
+                text(
+                    """
+                    WITH RECURSIVE pins_ligados(id) AS (
+                        SELECT p.id FROM publicacoes p WHERE p.id = :publicacao_id
+                        UNION
+                        SELECT CASE
+                                   WHEN l.publicacao_id = pl.id THEN l.ligada_id
+                                   ELSE l.publicacao_id
+                               END
+                        FROM pins_ligados pl
+                        JOIN publicacao_ligacoes l
+                          ON l.publicacao_id = pl.id OR l.ligada_id = pl.id
+                    ),
+                    relacionados(id) AS (
+                        SELECT id FROM pins_ligados
+                        UNION
+                        SELECT p.id FROM publicacoes p
+                        WHERE p.animal_id = :animal_id
+                    )
+                    SELECT count(*) FROM relacionados WHERE id <> :publicacao_id
+                    """
+                ),
+                {"publicacao_id": publicacao_id, "animal_id": animal_id},
+            ).scalar_one()
+        )
+
+    def listar_pins_relacionados(
+        self, publicacao_id: int, animal_id: int, limite: int = 5, pagina: int = 1
+    ) -> list[dict]:
+        limite = max(1, min(limite, 5))
+        offset = (max(1, pagina) - 1) * limite
         linhas = self.sessao.execute(
             text(
                 """
-                WITH relacionados AS (
-                    SELECT p.id, 'mesmo_animal' AS relacao
+                WITH RECURSIVE pins_ligados(id, ligacao_id) AS (
+                    SELECT p.id, CAST(NULL AS BIGINT)
+                    FROM publicacoes p WHERE p.id = :publicacao_id
+                    UNION
+                    SELECT CASE
+                               WHEN l.publicacao_id = pl.id THEN l.ligada_id
+                               ELSE l.publicacao_id
+                           END, l.id
+                    FROM pins_ligados pl
+                    JOIN publicacao_ligacoes l
+                      ON l.publicacao_id = pl.id OR l.ligada_id = pl.id
+                ),
+                relacionados AS (
+                    SELECT id, 'ligacao' AS relacao, ligacao_id FROM pins_ligados
+                    UNION ALL
+                    SELECT p.id, 'mesmo_animal' AS relacao, CAST(NULL AS BIGINT)
                     FROM publicacoes p
                     WHERE p.animal_id = :animal_id
-                    UNION ALL
-                    SELECT CASE
-                               WHEN l.publicacao_id = :publicacao_id THEN l.ligada_id
-                               ELSE l.publicacao_id
-                           END AS id,
-                           'ligacao' AS relacao
-                    FROM publicacao_ligacoes l
-                    WHERE l.publicacao_id = :publicacao_id
-                       OR l.ligada_id = :publicacao_id
                 ),
                 unicos AS (
                     SELECT id,
-                           CASE WHEN bool_or(relacao = 'ligacao')
-                                THEN 'ligacao' ELSE 'mesmo_animal' END AS relacao
+                           CASE WHEN MAX(CASE WHEN relacao = 'ligacao' THEN 1 ELSE 0 END) = 1
+                                THEN 'ligacao' ELSE 'mesmo_animal' END AS relacao,
+                           MAX(ligacao_id) AS ligacao_id
                     FROM relacionados
                     GROUP BY id
                 )
-                SELECT p.id, p.public_id::text AS public_id, p.titulo,
-                       p.data_avistamento, u.relacao
+                SELECT p.id, CAST(p.public_id AS TEXT) AS public_id, p.titulo,
+                       p.data_avistamento, u.relacao,
+                       (SELECT f.caminho FROM fotografias f
+                        WHERE f.publicacao_id = p.id
+                        ORDER BY f.ordem, f.id LIMIT 1) AS foto,
+                       l.id AS ligacao_id,
+                       count(v.valor) FILTER (WHERE v.valor = 1) AS confirmacoes,
+                       count(v.valor) FILTER (WHERE v.valor = -1) AS disputas
                 FROM unicos u
                 JOIN publicacoes p ON p.id = u.id
+                LEFT JOIN publicacao_ligacoes l
+                  ON l.id = u.ligacao_id
+                LEFT JOIN votos_ligacoes v ON v.ligacao_id = l.id
                 WHERE p.id <> :publicacao_id
-                ORDER BY p.data_avistamento, p.id
+                GROUP BY p.id, u.relacao, l.id
+                ORDER BY p.data_avistamento DESC, p.id DESC
+                LIMIT :limite OFFSET :offset
                 """
             ),
-            {"publicacao_id": publicacao_id, "animal_id": animal_id},
+            {
+                "publicacao_id": publicacao_id,
+                "animal_id": animal_id,
+                "limite": limite,
+                "offset": offset,
+            },
         )
-        return [dict(linha._mapping) for linha in linhas]
+        resultado = []
+        for linha in linhas:
+            pin = dict(linha._mapping)
+            confirmacoes = int(pin["confirmacoes"])
+            disputas = int(pin["disputas"])
+            estado = None
+            if pin["ligacao_id"] is not None:
+                estado = "pendente"
+                if confirmacoes >= 2 and confirmacoes > disputas:
+                    estado = "valida"
+                elif disputas >= 2 and disputas >= confirmacoes:
+                    estado = "disputada"
+            pin["estado_ligacao"] = estado
+            pin["confirmacoes"] = confirmacoes
+            pin["disputas"] = disputas
+            resultado.append(pin)
+        return resultado
 
     def animais_proximos(
         self, latitude: float, longitude: float, raio_m: int, especie_id: int | None = None

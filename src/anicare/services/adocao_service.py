@@ -14,8 +14,24 @@ class AdocaoService:
     def com_sessao(cls, sessao):
         return cls(AdocaoRepository(sessao), PublicacaoRepository(sessao), ImagemService())
 
-    def listar(self, publicacao_id: int) -> list[dict]:
-        return self.adocoes.listar(publicacao_id)
+    def contar_por_estado(self, publicacao_id: int, animal_id: int) -> dict[str, int]:
+        return self.adocoes.contar_por_estado(publicacao_id, animal_id)
+
+    def listar(
+        self, publicacao_id: int, animal_id: int, estado: str,
+        limite: int = 5, pagina: int = 1,
+    ) -> list[dict]:
+        return self.adocoes.listar(
+            publicacao_id, animal_id, estado, limite=limite, pagina=pagina
+        )
+
+    def listar_em_revisao(
+        self, publicacao_id: int, animal_id: int,
+        limite: int = 5, pagina: int = 1,
+    ) -> list[dict]:
+        return self.adocoes.listar_em_revisao(
+            publicacao_id, animal_id, limite=limite, pagina=pagina
+        )
 
     def reportar(self, publicacao_id: int, utilizador_id: int, tipo: str,
                  texto: str, ficheiro=None) -> int:

@@ -2,255 +2,631 @@
 {% block titulo %}{{ p.titulo }}{% endblock %}
 
 {% block conteudo %}
-  <article class="cartao post">
+  <article class="cartao post post-detalhe" id="publicacao">
     <header class="post-cabecalho">
       <img class="avatar avatar-pequeno"
            src="{{ url_for('perfis.avatar', username=p.autor_username) }}"
            alt="Avatar de {{ p.autor }}">
-      <div>
+      <div class="post-cabecalho-info">
         <h1>{{ p.titulo }}</h1>
         <p class="meta">
-          Publicado por <a href="{{ url_for('perfis.ver', username=p.autor_username) }}"><strong>{{ p.autor }}</strong></a>
-          · {{ p.data_avistamento|tempo_relativo }}
-          · {{ p.pontos }} pontos
+          Avistado {{ p.data_avistamento|tempo_relativo }}
+          · por <a href="{{ url_for('perfis.ver', username=p.autor_username) }}"><strong>{{ p.autor }}</strong></a>
         </p>
         {% if p.atualizado_em %}
-          <p class="meta">Editado em {{ p.atualizado_em|data_pt }}</p>
+          <span class="meta">· Editado em {{ p.atualizado_em|data_pt }}</span>
         {% endif %}
       </div>
+      <span class="estado-etiqueta estado-{{ p.estado }}">
+        {{ {'avistado': 'Avistado', 'resgatado': 'Resgatado', 'adotado': 'Adotado',
+            'pendente': 'Pendente'} .get(p.estado, p.estado) }}
+      </span>
     </header>
-    {% if current_user.is_authenticated and current_user.id == p.utilizador_id %}
-      <a href="{{ url_for('publicacoes.editar', public_id=p.public_id) }}">Editar publicação</a>
-    {% endif %}
-    <a class="botao-secundario" href="{{ url_for('mapa.inicio', pin=p.public_id, animal=p.animal_id) }}">Ver no mapa</a>
-    <button type="button" class="secundario" data-copiar-link>Copiar link deste pin</button>
-    {% if p.ligacoes %}
-      <section class="ligacoes">
-        <h2>Pins ligados</h2>
-        {% for ligacao in p.ligacoes %}
-          <div class="ligacao-item">
-            <span>
-              {% if ligacao.estado == 'valida' %}
-                Confirmado
-              {% elif ligacao.estado == 'disputada' %}
-                Disputado
-              {% else %}
-                Pendente{% if ligacao.confirmacoes < 2 %} · {% if 2 - ligacao.confirmacoes == 1 %}falta 1 confirmação{% else %}faltam {{ 2 - ligacao.confirmacoes }} confirmações{% endif %}{% endif %}
-              {% endif %}
-              · {{ ligacao.confirmacoes }} confirmação{% if ligacao.confirmacoes != 1 %}s{% endif %}
-              · {{ ligacao.disputas }} disputa{% if ligacao.disputas != 1 %}s{% endif %}
-            </span>
-            <a href="{{ url_for('publicacoes.detalhe', public_id=ligacao.public_id_b if ligacao.publicacao_id == p.id else ligacao.public_id_a) }}">Ver outro pin</a>
-            {% if current_user.is_authenticated %}
-              <form method="post" action="{{ url_for('publicacoes.votar_ligacao', ligacao_id=ligacao.id) }}" class="inline">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button name="valor" value="1" type="submit">Confirmar</button>
-                <button name="valor" value="-1" type="submit">Disputar</button>
-              </form>
+
+    {% if p.estado in ('adotado', 'resgatado') %}
+      <div class="estado-animal-resolvido estado-resolvido-{{ p.estado }}" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        <span>
+          <strong>{{ 'Este animal foi adotado' if p.estado == 'adotado' else 'Este animal foi resgatado' }}</strong>
+          <small>
+            {% if p.estado_relatorio in ('adotado', 'resgatado') %}
+              Confirmação validada pela comunidade
+            {% else %}
+              Estado do animal atualizado
             {% endif %}
-          </div>
-        {% endfor %}
-      </section>
+          </small>
+        </span>
+      </div>
     {% endif %}
-    {% if current_user.is_authenticated %}
-      <form method="post" action="{{ url_for('publicacoes.ligar', public_id=p.public_id) }}" class="ligar-pin">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Ligar a outro pin
-          <input name="public_id" placeholder="Cole o link do outro pin" required>
-        </label>
-        <button type="submit">Propor ligação</button>
-      </form>
-      <details class="painel-adocao">
-        <summary>Já adotei ou resgatei este animal</summary>
-        <form method="post" enctype="multipart/form-data"
-              action="{{ url_for('publicacoes.reportar_adocao', public_id=p.public_id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <label>Ação
-            <select name="tipo" required>
-              <option value="">Escolhe uma opção</option>
-              <option value="adotar">Já adotei</option>
-              <option value="resgatar">Já resgatei</option>
-            </select>
-          </label>
-          <label>Descrição
-            <textarea name="texto" minlength="10" maxlength="2000" required
-                      placeholder="Explica como o animal foi adotado ou resgatado e onde está agora."></textarea>
-          </label>
-          <label>Fotografia do animal
-            <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp" required>
-          </label>
-          <button type="submit">Publicar confirmação</button>
-        </form>
-      </details>
-    {% endif %}
-    {% if current_user.is_authenticated and current_user.e_admin %}
-      <form method="post" action="{{ url_for('publicacoes.apagar', public_id=p.public_id) }}" class="inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Remover publicação</button>
-      </form>
-    {% endif %}
-    {% if current_user.is_authenticated and current_user.id != p.utilizador_id %}
-      <form method="post" action="{{ url_for('publicacoes.votar', public_id=p.public_id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button name="valor" value="1" type="submit">Upvote</button>
-        <button name="valor" value="-1" type="submit">Downvote</button>
-      </form>
-    {% endif %}
+
+    <div class="post-acoes">
+      {% if current_user.is_authenticated and current_user.id != p.utilizador_id %}
+        <div class="voto-item">
+          <form class="voto-controles" data-voto-form method="post"
+                action="{{ url_for('publicacoes.votar', public_id=p.public_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="voto-seta{% if p.voto_utilizador == 1 %} selecionado{% endif %}"
+                    name="valor" value="1" type="submit"
+                    aria-label="Apoiar publicação" aria-pressed="{{ 'true' if p.voto_utilizador == 1 else 'false' }}"
+                    title="Apoiar">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 12 6-6 6 6"/></svg>
+            </button>
+            <output class="voto-pontos" data-voto-pontos aria-live="polite">{{ p.pontos }}</output>
+            <button class="voto-seta{% if p.voto_utilizador == -1 %} selecionado{% endif %}"
+                    name="valor" value="-1" type="submit"
+                    aria-label="Não apoiar publicação" aria-pressed="{{ 'true' if p.voto_utilizador == -1 else 'false' }}"
+                    title="Não apoiar">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 8 6 6 6-6"/></svg>
+            </button>
+          </form>
+          <span class="voto-feedback" data-voto-feedback role="status" aria-live="polite"></span>
+        </div>
+      {% else %}
+        <span class="voto-placar" aria-label="{{ p.pontos }} pontos">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 12 6-6 6 6"/></svg>
+          <span>{{ p.pontos }}</span>
+        </span>
+      {% endif %}
+
+      <nav class="acoes-publicacao" aria-label="Ações da publicação">
+        <a class="acao-icone" href="{{ url_for('mapa.inicio', pin=p.public_id, animal=p.animal_id) }}"
+           aria-label="Ver no mapa" title="Ver no mapa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        </a>
+        <button type="button" class="acao-icone" data-copiar-link aria-label="Copiar link" title="Copiar link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg>
+        </button>
+        <span class="acao-feedback" data-copiar-feedback role="status" aria-live="polite"></span>
+        {% if current_user.is_authenticated and current_user.id == p.utilizador_id %}
+          <a class="acao-icone" href="{{ url_for('publicacoes.editar', public_id=p.public_id) }}"
+             aria-label="Editar publicação" title="Editar publicação">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L20 7.2 16.8 4 4.8 16Z"/></svg>
+          </a>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.e_admin %}
+          <form method="post" action="{{ url_for('publicacoes.apagar', public_id=p.public_id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="botao-perigoso" type="submit">Remover</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+
     {% if p.fotos %}
-      <div class="galeria">
+      <div class="galeria detalhe-galeria">
         {% for f in p.fotos %}
-          <img src="{{ url_for('mapa.media', caminho=f) }}" alt="Fotografia do animal" loading="lazy">
+          {% set foto_url = url_for('mapa.media', caminho=f) %}
+          <a class="imagem-ampliada" href="{{ foto_url }}" target="_blank" rel="noopener"
+             data-abrir-foto aria-label="Abrir fotografia em tamanho completo">
+            <img src="{{ foto_url }}" alt="Fotografia do animal" loading="lazy">
+          </a>
         {% endfor %}
       </div>
     {% else %}
       <div class="imagem-vazia">Sem imagem do animal</div>
     {% endif %}
+    {% if p.descricao %}<p class="descricao post-descricao">{{ p.descricao }}</p>{% endif %}
 
-    {% if p.descricao %}<p class="descricao">{{ p.descricao }}</p>{% endif %}
+    <section class="informacao-animal" aria-labelledby="titulo-animal">
+      <h2 id="titulo-animal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="8" r="2"/><path d="M12 11c-3.5 0-7 5.3-4.5 7.5 1.3 1.1 2.9-.5 4.5-.5s3.2 1.6 4.5.5C19 16.3 15.5 11 12 11Z"/></svg>
+        Informação do animal
+      </h2>
+      <dl class="ficha">
+        <div><dt>Espécie</dt><dd>{{ p.especie }}</dd></div>
+        {% if p.animal_nome %}<div><dt>Nome</dt><dd>{{ p.animal_nome }}</dd></div>{% endif %}
+        <div><dt>Cor</dt><dd>{{ p.cor }}</dd></div>
+        <div><dt>Porte</dt><dd>{{ p.porte }}</dd></div>
+        <div><dt>Sexo</dt><dd>{{ p.sexo }}</dd></div>
+        {% if p.idade_aproximada %}<div><dt>Idade</dt><dd>{{ p.idade_aproximada }}</dd></div>{% endif %}
+        {% if p.estado_saude %}<div><dt>Saúde</dt><dd>{{ p.estado_saude }}</dd></div>{% endif %}
+      </dl>
+    </section>
 
-    <h2>Informação do animal</h2>
-    <dl class="ficha">
-      <dt>Espécie</dt><dd>{{ p.especie }}</dd>
-      {% if p.animal_nome %}<dt>Nome</dt><dd>{{ p.animal_nome }}</dd>{% endif %}
-      <dt>Cor</dt><dd>{{ p.cor }}</dd>
-      <dt>Porte</dt><dd>{{ p.porte }}</dd>
-      <dt>Sexo</dt><dd>{{ p.sexo }}</dd>
-      {% if p.idade_aproximada %}<dt>Idade</dt><dd>{{ p.idade_aproximada }}</dd>{% endif %}
-      {% if p.estado_saude %}<dt>Saúde</dt><dd>{{ p.estado_saude }}</dd>{% endif %}
-      <dt>Estado</dt><dd>
-        {{ {'avistado': 'Avistado', 'resgatado': 'Resgatado', 'adotado': 'Adotado',
-            'pendente': 'Pendente'} .get(p.estado, p.estado) }}
-      </dd>
-    </dl>
+    <section class="post-paineis" aria-label="Ações e informações da publicação">
+      <nav class="post-paineis-nav" aria-label="Escolher conteúdo">
+        <button id="botao-adocao" class="post-painel-botao botao-adocao"
+                type="button" data-post-panel-target="adocao"
+                aria-controls="adocao" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+          <span>Partilhar uma adoção ou resgate</span>
+        </button>
+        {% for estado, titulo, id_seccao in [
+          ('revisao', 'Por confirmar', 'relatorios-revisao'),
+          ('confirmado', 'Adoções e resgates confirmados', 'relatorios-confirmados')
+        ] %}
+          {% set pagina_relatorios = p.relatorios_adocao[estado] %}
+          {% if pagina_relatorios.total %}
+            <button id="botao-{{ id_seccao }}" class="post-painel-botao painel-{{ estado }}"
+                    type="button" data-post-panel-target="{{ id_seccao }}"
+                    aria-controls="{{ id_seccao }}" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {% if estado == 'revisao' %}
+                  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                {% else %}
+                  <circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>
+                {% endif %}
+              </svg>
+              <span>{{ titulo }}</span>
+              <span class="adocao-contagem">{{ pagina_relatorios.total }}</span>
+            </button>
+          {% endif %}
+        {% endfor %}
+        {% if p.pins_relacionados or current_user.is_authenticated %}
+          <button id="botao-mais-avistamentos" class="post-painel-botao"
+                  type="button" data-post-panel-target="mais-avistamentos"
+                  aria-controls="mais-avistamentos" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Ligações do mesmo animal</span>
+            {% if p.paginacao_pins.total %}
+              <span class="detalhe-contagem">
+                {{ p.paginacao_pins.total }} pin{% if p.paginacao_pins.total != 1 %}s{% endif %}
+              </span>
+            {% endif %}
+          </button>
+        {% endif %}
+      </nav>
+
+      <div class="post-paineis-conteudo">
+      <section class="post-painel adocao-destaque" id="adocao"
+               data-post-panel aria-labelledby="botao-adocao">
+        <div class="adocao-conteudo">
+        {% if current_user.is_authenticated %}
+          <form method="post" enctype="multipart/form-data"
+                action="{{ url_for('publicacoes.reportar_adocao', public_id=p.public_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Ação
+              <select name="tipo" required>
+                <option value="">Escolhe uma opção</option>
+                <option value="adotar">Já adotei</option>
+                <option value="resgatar">Já resgatei</option>
+              </select>
+            </label>
+            <label>Descrição
+              <textarea name="texto" minlength="10" maxlength="2000" required
+                        placeholder="Explica como o animal foi adotado ou resgatado e onde está agora."></textarea>
+            </label>
+            <label>Fotografia do animal
+              <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp" required>
+            </label>
+            <button type="submit">Publicar confirmação</button>
+          </form>
+        {% else %}
+          <p><a href="{{ url_for('auth.login', next=request.path) }}">Inicia sessão</a> para partilhar uma adoção ou resgate.</p>
+        {% endif %}
+        </div>
+      </section>
+
+      {% for estado, titulo, id_seccao in [
+        ('revisao', 'Por confirmar', 'relatorios-revisao'),
+        ('confirmado', 'Adoções e resgates confirmados', 'relatorios-confirmados')
+      ] %}
+        {% set pagina_relatorios = p.relatorios_adocao[estado] %}
+        {% if pagina_relatorios.total %}
+          <section class="post-painel historico-adocao historico-{{ estado }}"
+                   id="{{ id_seccao }}" data-post-panel
+                   aria-labelledby="botao-{{ id_seccao }}">
+            <h2 class="sr-only">{{ titulo }}</h2>
+            {% for relatorio in pagina_relatorios.itens %}
+              <article class="relatorio-adocao relatorio-{{ relatorio.estado }}" id="relatorio-{{ relatorio.id }}">
+                <p class="meta">
+                  <a href="{{ url_for('perfis.ver', username=relatorio.username) }}">
+                    <strong>{{ relatorio.nome }}</strong>
+                  </a>
+                  · {{ relatorio.criado_em|tempo_relativo }}
+                  · {{ 'Adotado' if relatorio.tipo == 'adotar' else 'Resgatado' }}
+                  <span class="etiqueta-relatorio etiqueta-{{ relatorio.estado }}">
+                    {{ 'Confirmado' if relatorio.estado == 'confirmado' else 'Contestado' if relatorio.estado == 'disputado' else 'Pendente' }}
+                  </span>
+                </p>
+                {% if relatorio.public_id_origem != p.public_id %}
+                  <p class="meta origem-relatorio">
+                    No avistamento
+                    <a href="{{ url_for('publicacoes.detalhe', public_id=relatorio.public_id_origem) }}">{{ relatorio.pin_titulo }}</a>
+                  </p>
+                {% endif %}
+                {% if relatorio.foto_caminho %}
+                  {% set foto_url = url_for('mapa.media', caminho=relatorio.foto_caminho) %}
+                  <a class="imagem-ampliada" href="{{ foto_url }}" target="_blank" rel="noopener"
+                     data-abrir-foto aria-label="Abrir fotografia da confirmação em tamanho completo">
+                    <img class="foto-relatorio" src="{{ foto_url }}"
+                         alt="Fotografia da confirmação de adoção ou resgate" loading="lazy">
+                  </a>
+                {% endif %}
+                <p class="descricao">{{ relatorio.texto }}</p>
+                <p class="meta votos-relatorio">
+                  {{ relatorio.confirmacoes }}
+                  {{ 'confirmação' if relatorio.confirmacoes == 1 else 'confirmações' }}
+                  · {{ relatorio.disputas }} disputa{% if relatorio.disputas != 1 %}s{% endif %}
+                </p>
+                {% if current_user.is_authenticated %}
+                  <form method="post"
+                        action="{{ url_for('publicacoes.votar_relatorio_adocao', relatorio_id=relatorio.id) }}"
+                        class="inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button name="valor" value="1" type="submit">Confirmar</button>
+                    <button name="valor" value="-1" type="submit">Disputar</button>
+                  </form>
+                {% endif %}
+              </article>
+            {% endfor %}
+            {% if pagina_relatorios.paginas > 1 %}
+              <nav class="paginacao-lista" aria-label="Paginação: {{ titulo }}">
+                {% if pagina_relatorios.pagina > 1 %}
+                  <a href="{{ url_for('publicacoes.detalhe', public_id=p.public_id, **{('adocao_' ~ estado): pagina_relatorios.pagina - 1}) }}#{{ id_seccao }}">Mais recentes</a>
+                {% endif %}
+                <span>{{ pagina_relatorios.pagina }} / {{ pagina_relatorios.paginas }}</span>
+                {% if pagina_relatorios.pagina < pagina_relatorios.paginas %}
+                  <a href="{{ url_for('publicacoes.detalhe', public_id=p.public_id, **{('adocao_' ~ estado): pagina_relatorios.pagina + 1}) }}#{{ id_seccao }}">Mais antigos</a>
+                {% endif %}
+              </nav>
+            {% endif %}
+          </section>
+        {% endif %}
+      {% endfor %}
+
+      {% if p.pins_relacionados or current_user.is_authenticated %}
+        <section class="post-painel detalhe-extra" id="mais-avistamentos"
+                 data-post-panel aria-labelledby="botao-mais-avistamentos">
+          <h2 class="sr-only">Mais avistamentos</h2>
+          <div class="detalhe-extra-conteudo">
+          {% if current_user.is_authenticated %}
+            <details class="painel-adocao painel-ligacao">
+              <summary>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Adicionar pin
+              </summary>
+              <form method="post" action="{{ url_for('publicacoes.ligar', public_id=p.public_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Link do avistamento
+                  <input name="public_id" placeholder="Cola o link do outro pin" required>
+                </label>
+                <button type="submit">Adicionar</button>
+              </form>
+            </details>
+          {% endif %}
+
+          <section class="detalhe-subsecao">
+            <div class="avistamento-seccao-cabecalho">
+              <div>
+                <h3>Ligações do mesmo animal</h3>
+              </div>
+              <span class="adocao-contagem">{{ p.paginacao_pins.total }}</span>
+            </div>
+            {% if p.pins_relacionados %}
+              <ol class="avistamentos lista-avistamentos-grupo">
+                {% for a in p.pins_relacionados %}
+                  <li class="avistamento-grupo-item{% if a.estado_ligacao == 'valida' %} avistamento-confirmado{% endif %}">
+                    <div class="pin-linha">
+                      <details class="pin-preview" name="previsualizacao-pin">
+                        <summary>
+                          <span>{{ a.titulo }}</span>
+                          <span class="meta">{{ a.data_avistamento|tempo_relativo }}</span>
+                        </summary>
+                        <div class="pin-preview-conteudo">
+                          {% if a.foto %}
+                            {% set foto_pin = url_for('mapa.media', caminho=a.foto) %}
+                            {% set miniatura_pin = url_for('mapa.media', caminho=a.foto_miniatura) %}
+                            <a class="imagem-ampliada" href="{{ foto_pin }}" data-abrir-foto
+                               aria-label="Abrir fotografia de {{ a.titulo }}">
+                              <img src="{{ miniatura_pin }}" alt="Pré-visualização de {{ a.titulo }}"
+                                   loading="lazy">
+                            </a>
+                          {% else %}
+                            <span class="meta">Sem fotografia neste pin.</span>
+                          {% endif %}
+                        </div>
+                      </details>
+                      <div class="pin-relacao-bar">
+                        {% if a.ligacao_id %}
+                          <span class="etiqueta-ligacao etiqueta-ligacao-{{ a.estado_ligacao }}">
+                            {{ 'Confirmado' if a.estado_ligacao == 'valida' else 'Contestado' if a.estado_ligacao == 'disputada' else 'Por confirmar' }}
+                          </span>
+                          <span class="pin-votos-resumo" aria-label="Votos a favor e contra">
+                            {{ a.confirmacoes }} · {{ a.disputas }}
+                          </span>
+                          {% if current_user.is_authenticated %}
+                            <form method="post"
+                                  action="{{ url_for('publicacoes.votar_ligacao', ligacao_id=a.ligacao_id) }}"
+                                  class="pin-votos">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                              <input type="hidden" name="public_id" value="{{ p.public_id }}">
+                              <button class="pin-voto-confirmar" name="valor" value="1" type="submit"
+                                      aria-label="Votar a favor de {{ a.titulo }}" title="A favor">↑</button>
+                              <button class="pin-voto-contestar" name="valor" value="-1" type="submit"
+                                      aria-label="Votar contra {{ a.titulo }}" title="Contra">↓</button>
+                            </form>
+                          {% endif %}
+                        {% else %}
+                          <span class="etiqueta-avistamento">
+                            {{ 'Mesmo animal' if a.relacao == 'mesmo_animal' else 'Ligado ao grupo' }}
+                          </span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ol>
+            {% else %}
+              <p class="meta sem-avistamentos">Ainda não há outros pins relacionados.</p>
+            {% endif %}
+              {% if p.paginacao_pins.paginas > 1 %}
+                <nav class="paginacao-lista" aria-label="Paginação dos avistamentos">
+                  {% if p.paginacao_pins.pagina > 1 %}
+                    <a href="{{ url_for('publicacoes.detalhe', public_id=p.public_id, pins=p.paginacao_pins.pagina - 1) }}#mais-avistamentos">Mais recentes</a>
+                  {% endif %}
+                  <span>{{ p.paginacao_pins.pagina }} / {{ p.paginacao_pins.paginas }}</span>
+                  {% if p.paginacao_pins.pagina < p.paginacao_pins.paginas %}
+                    <a href="{{ url_for('publicacoes.detalhe', public_id=p.public_id, pins=p.paginacao_pins.pagina + 1) }}#mais-avistamentos">Mais antigos</a>
+                  {% endif %}
+                </nav>
+              {% endif %}
+          </section>
+          </div>
+        </section>
+      {% endif %}
+      </div>
+    </section>
   </article>
 
-  <section class="cartao relatorios-adocao" id="adocao">
-    <h2>Confirmações de adoção e resgate</h2>
-    {% for relatorio in p.relatorios_adocao %}
-      <article class="relatorio-adocao">
-        <p class="meta">
-          <a href="{{ url_for('perfis.ver', username=relatorio.username) }}">
-            <strong>{{ relatorio.nome }}</strong>
-          </a>
-          · {{ relatorio.criado_em|tempo_relativo }}
-        </p>
-        {% if relatorio.foto_caminho %}
-          <img class="foto-relatorio" src="{{ url_for('mapa.media', caminho=relatorio.foto_caminho) }}"
-               alt="Fotografia da confirmação de adoção ou resgate" loading="lazy">
-        {% endif %}
-        <p class="descricao">{{ relatorio.texto }}</p>
-        <p class="meta">
-          {{ 'Adotado' if relatorio.tipo == 'adotar' else 'Resgatado' }}
-          · {% if relatorio.estado == 'confirmado' %}Aceite{% elif relatorio.estado == 'disputado' %}Disputada{% else %}Pendente{% endif %}
-          {% if relatorio.estado == 'pendente' and relatorio.confirmacoes < 2 %}· {% if 2 - relatorio.confirmacoes == 1 %}falta 1 confirmação{% else %}faltam {{ 2 - relatorio.confirmacoes }} confirmações{% endif %}{% endif %}
-          · {{ relatorio.confirmacoes }} confirmação{% if relatorio.confirmacoes != 1 %}s{% endif %}
-          · {{ relatorio.disputas }} disputa{% if relatorio.disputas != 1 %}s{% endif %}
-        </p>
-        {% if current_user.is_authenticated %}
-          <form method="post"
-                action="{{ url_for('publicacoes.votar_relatorio_adocao', relatorio_id=relatorio.id) }}"
-                class="inline">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button name="valor" value="1" type="submit">Confirmar</button>
-            <button name="valor" value="-1" type="submit">Disputar</button>
-          </form>
-        {% endif %}
-      </article>
-    {% else %}
-      <p>Ainda não existem confirmações de adoção ou resgate.</p>
-    {% endfor %}
-  </section>
-
-  {% if p.pins_relacionados %}
-    <section class="cartao">
-      <h2>Pins relacionados</h2>
-      <ol class="avistamentos">
-        {% for a in p.pins_relacionados %}
-          <li>
-            <a href="{{ url_for('publicacoes.detalhe', public_id=a.public_id) }}">{{ a.titulo }}</a>
-            · {{ 'Mesmo animal' if a.relacao == 'mesmo_animal' else 'Pin ligado' }}
-            · {{ a.data_avistamento|tempo_relativo }}
-          </li>
-        {% endfor %}
-      </ol>
-    </section>
-  {% endif %}
-
-  <section class="cartao" id="comentarios">
+  <section class="cartao secao-comentarios" id="comentarios">
     <h2>Comentários</h2>
-    {% macro mostrar_comentario(c, nivel=0) %}
-      <details class="comentario-thread" style="--nivel: {{ nivel }}" open>
-        <summary class="comentario-summary">
-          <span class="comentario-autor">
-            <a href="{{ url_for('perfis.ver', username=c.autor_username) }}"><strong>{{ c.autor }}</strong></a>
-            · {{ c.pontos }} pontos
-          </span>
-          <span class="meta">{{ c.criado_em|data_pt }}</span>
+    {% if current_user.is_authenticated %}
+      <details class="comentario-composer">
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg>
+          Escrever comentário
         </summary>
-        <div class="comentario">
-        {% if current_user.is_authenticated and current_user.id != c.utilizador_id %}
-          <p class="meta"><a href="{{ url_for('mensagens.conversa', username=c.autor_username) }}">Mensagem para {{ c.autor }}</a></p>
-        {% endif %}
-        <p>{{ c.texto }}</p>
+        <form class="formulario-comentario" method="post"
+              action="{{ url_for('publicacoes.comentar', public_id=p.public_id) }}"
+              enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="novo-comentario">Partilha informação ou faz uma pergunta</label>
+          <textarea id="novo-comentario" name="texto" rows="3" maxlength="2000" required></textarea>
+          <label for="foto-comentario">Fotografia (opcional)</label>
+          <input id="foto-comentario" type="file" name="fotografia" accept="image/jpeg,image/png,image/webp">
+          <button type="submit">Comentar</button>
+        </form>
+      </details>
+    {% else %}
+      <p class="comentarios-entrar"><a href="{{ url_for('auth.login', next=request.path) }}">Entra</a> para comentar.</p>
+    {% endif %}
+
+    {% macro mostrar_comentario(c, nivel=0) %}
+      <article class="comentario{% if nivel == 0 %} comentario-principal{% else %} comentario-resposta{% endif %}">
+        <header class="comentario-cabecalho">
+          <div>
+            <a href="{{ url_for('perfis.ver', username=c.autor_username) }}"><strong>{{ c.autor }}</strong></a>
+            <span class="meta">{{ c.criado_em|data_pt }}</span>
+          </div>
+          {% if current_user.is_authenticated and current_user.id != c.utilizador_id %}
+            <a class="comentario-mensagem" href="{{ url_for('mensagens.conversa', username=c.autor_username) }}">Mensagem</a>
+          {% endif %}
+        </header>
+        <p class="comentario-texto">{{ c.texto }}</p>
         {% if c.fotos %}
-          {% for f in c.fotos %}
-            <img class="foto-comentario" src="{{ url_for('mapa.media', caminho=f) }}" alt="Fotografia do comentário" loading="lazy">
-          {% endfor %}
-        {% endif %}
-        {% if current_user.is_authenticated %}
-          <div class="comentario-acoes">
-            {% if current_user.id != c.utilizador_id %}
-              <form method="post" action="{{ url_for('publicacoes.votar_comentario', comentario_id=c.id) }}" class="inline">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button name="valor" value="1" type="submit">▲</button>
-                <button name="valor" value="-1" type="submit">▼</button>
-              </form>
-            {% endif %}
-            <form method="post" action="{{ url_for('publicacoes.responder', public_id=p.public_id, comentario_id=c.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <input name="texto" maxlength="2000" placeholder="Responder a {{ c.autor }}" required>
-              <button type="submit">Responder</button>
-            </form>
+          <div class="comentario-fotos">
+            {% for f in c.fotos %}
+              {% set foto_url = url_for('mapa.media', caminho=f) %}
+              <a class="imagem-ampliada" href="{{ foto_url }}" target="_blank" rel="noopener"
+                 data-abrir-foto aria-label="Abrir fotografia do comentário em tamanho completo">
+                <img class="foto-comentario" src="{{ foto_url }}"
+                     alt="Fotografia do comentário" loading="lazy">
+              </a>
+            {% endfor %}
           </div>
         {% endif %}
-        {% if current_user.is_authenticated and current_user.e_admin %}
-          <form method="post" action="{{ url_for('publicacoes.apagar_comentario', comentario_id=c.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit">Remover comentário</button>
-          </form>
-        {% endif %}
-        {% for resposta in c.respostas %}
-          {{ mostrar_comentario(resposta, nivel + 1) }}
-        {% endfor %}
-        </div>
-      </details>
-    {% endmacro %}
-    {% for c in comentarios %}{{ mostrar_comentario(c) }}{% else %}
-      <p>Ainda não há comentários.</p>
-    {% endfor %}
 
-    {% if current_user.is_authenticated %}
-      <form method="post" action="{{ url_for('publicacoes.comentar', public_id=p.public_id) }}"
-            enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Escreve um comentário
-          <textarea name="texto" rows="3" maxlength="2000" required></textarea>
-        </label>
-        <label>Fotografia (opcional)
-          <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp">
-        </label>
-        <button type="submit">Comentar</button>
-      </form>
-    {% else %}
-      <p><a href="{{ url_for('auth.login', next=request.path) }}">Entra</a> para comentar.</p>
-    {% endif %}
+        <div class="comentario-acoes">
+          {% if current_user.is_authenticated and current_user.id != c.utilizador_id %}
+            <div class="voto-item">
+              <form class="voto-controles voto-comentario" data-voto-form method="post"
+                    action="{{ url_for('publicacoes.votar_comentario', comentario_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="voto-seta{% if c.voto_utilizador == 1 %} selecionado{% endif %}"
+                        name="valor" value="1" type="submit"
+                        aria-label="Apoiar comentário" aria-pressed="{{ 'true' if c.voto_utilizador == 1 else 'false' }}"
+                        title="Apoiar">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 12 6-6 6 6"/></svg>
+                </button>
+                <output class="voto-pontos" data-voto-pontos aria-live="polite">{{ c.pontos }}</output>
+                <button class="voto-seta{% if c.voto_utilizador == -1 %} selecionado{% endif %}"
+                        name="valor" value="-1" type="submit"
+                        aria-label="Não apoiar comentário" aria-pressed="{{ 'true' if c.voto_utilizador == -1 else 'false' }}"
+                        title="Não apoiar">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 8 6 6 6-6"/></svg>
+                </button>
+              </form>
+              <span class="voto-feedback" data-voto-feedback role="status" aria-live="polite"></span>
+            </div>
+          {% else %}
+            <span class="voto-placar" aria-label="{{ c.pontos }} pontos">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 12 6-6 6 6"/></svg>
+              <span>{{ c.pontos }}</span>
+            </span>
+          {% endif %}
+
+          {% if current_user.is_authenticated %}
+            <details class="comentario-responder">
+              <summary>Responder</summary>
+              <form method="post" action="{{ url_for('publicacoes.responder', public_id=p.public_id, comentario_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="sr-only" for="resposta-{{ c.id }}">Resposta para {{ c.autor }}</label>
+                <input id="resposta-{{ c.id }}" name="texto" maxlength="2000"
+                       placeholder="Escreve uma resposta…" required>
+                <button type="submit">Enviar</button>
+              </form>
+            </details>
+          {% endif %}
+          {% if current_user.is_authenticated and current_user.e_admin %}
+            <form method="post" action="{{ url_for('publicacoes.apagar_comentario', comentario_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="botao-perigoso" type="submit">Remover</button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if c.respostas %}
+          <details class="comentario-respostas">
+            <summary>
+              Ver {{ c.respostas|length }} resposta{% if c.respostas|length != 1 %}s{% endif %}
+            </summary>
+            <div class="comentario-respostas-lista">
+              {% for resposta in c.respostas %}
+                {{ mostrar_comentario(resposta, nivel + 1) }}
+              {% endfor %}
+            </div>
+          </details>
+        {% endif %}
+      </article>
+    {% endmacro %}
+
+    <div class="comentarios-lista">
+      {% for c in comentarios %}{{ mostrar_comentario(c) }}{% else %}
+        <p class="meta">Ainda não há comentários.</p>
+      {% endfor %}
+    </div>
   </section>
+
+  <dialog class="visualizador-fotografia" data-visualizador-fotografia
+          aria-label="Fotografia em tamanho completo">
+    <button class="fechar-visualizador" type="button" data-fechar-fotografia
+            aria-label="Fechar fotografia" title="Fechar">×</button>
+    <img alt="">
+  </dialog>
 {% endblock %}
 {% block scripts %}
   <script>
-    document.querySelector("[data-copiar-link]").addEventListener("click", async function () {
-      await navigator.clipboard.writeText(window.location.href);
-      this.textContent = "Link copiado";
+    const botoesPainel = Array.from(document.querySelectorAll("[data-post-panel-target]"));
+    const paineisPost = Array.from(document.querySelectorAll("[data-post-panel]"));
+
+    function abrirPainel(id) {
+      const painel = paineisPost.find(function (item) { return item.id === id; });
+      if (!painel) return false;
+      paineisPost.forEach(function (item) { item.hidden = true; });
+      botoesPainel.forEach(function (botao) {
+        botao.setAttribute("aria-expanded", "false");
+      });
+      painel.hidden = false;
+      const botaoAtivo = botoesPainel.find(function (item) {
+        return item.getAttribute("data-post-panel-target") === id;
+      });
+      if (botaoAtivo) botaoAtivo.setAttribute("aria-expanded", "true");
+      return true;
+    }
+
+    function alternarPainel(id) {
+      const painel = paineisPost.find(function (item) { return item.id === id; });
+      if (!painel) return;
+      if (!painel.hidden) {
+        painel.hidden = true;
+        const botao = botoesPainel.find(function (item) {
+          return item.getAttribute("data-post-panel-target") === id;
+        });
+        if (botao) botao.setAttribute("aria-expanded", "false");
+        return;
+      }
+      abrirPainel(id);
+    }
+
+    if (botoesPainel.length) {
+      paineisPost.forEach(function (painel) { painel.hidden = true; });
+      botoesPainel.forEach(function (botao) {
+        botao.addEventListener("click", function () {
+          alternarPainel(botao.getAttribute("data-post-panel-target"));
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-voto-form]").forEach(function (form) {
+      form.addEventListener("submit", async function (event) {
+        const button = event.submitter;
+        if (!button) return;
+        event.preventDefault();
+
+        const feedback = form.parentElement.querySelector("[data-voto-feedback]");
+        const buttons = form.querySelectorAll("button");
+        buttons.forEach(function (item) { item.disabled = true; });
+        feedback.textContent = "";
+        feedback.classList.remove("erro");
+
+        try {
+          const formData = new FormData(form);
+          formData.set("valor", button.value);
+          const response = await fetch(form.action, {
+            method: "POST",
+            body: formData,
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+          });
+          const contentType = response.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            throw new Error("Não foi possível guardar o voto. Atualiza a página e tenta novamente.");
+          }
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.erro || "Não foi possível guardar o voto.");
+
+          form.querySelector("[data-voto-pontos]").textContent = data.pontos;
+          buttons.forEach(function (item) {
+            const selecionado = Number(item.value) === data.voto;
+            item.setAttribute("aria-pressed", String(selecionado));
+            item.classList.toggle("selecionado", selecionado);
+          });
+        } catch (error) {
+          feedback.textContent = error.message;
+          feedback.classList.add("erro");
+        } finally {
+          buttons.forEach(function (item) { item.disabled = false; });
+        }
+      });
+    });
+
+    const visualizador = document.querySelector("[data-visualizador-fotografia]");
+    if (visualizador && typeof visualizador.showModal === "function") {
+      const imagemCompleta = visualizador.querySelector("img");
+      document.querySelectorAll("[data-abrir-foto]").forEach(function (ligacao) {
+        ligacao.addEventListener("click", function (event) {
+          event.preventDefault();
+          imagemCompleta.src = ligacao.href;
+          imagemCompleta.alt = ligacao.querySelector("img").alt;
+          visualizador.showModal();
+        });
+      });
+      visualizador.querySelector("[data-fechar-fotografia]").addEventListener("click", function () {
+        visualizador.close();
+      });
+      visualizador.addEventListener("click", function (event) {
+        if (event.target === visualizador) visualizador.close();
+      });
+    }
+
+    const alvo = window.location.hash;
+    if (alvo) {
+      const destino = document.getElementById(alvo.slice(1));
+      if (destino) {
+        const painelPost = destino.matches("[data-post-panel]")
+          ? destino
+          : destino.closest("[data-post-panel]");
+        if (painelPost) abrirPainel(painelPost.id);
+        let painel = destino.closest("details");
+        while (painel) {
+          painel.open = true;
+          painel = painel.parentElement.closest("details");
+        }
+      }
+    }
+
+    const botaoCopiar = document.querySelector("[data-copiar-link]");
+    const feedbackCopiar = document.querySelector("[data-copiar-feedback]");
+    botaoCopiar.addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        this.textContent = "✓";
+        this.setAttribute("aria-label", "Link copiado");
+        this.setAttribute("title", "Link copiado");
+        feedbackCopiar.textContent = "";
+      } catch {
+        feedbackCopiar.textContent = "Não foi possível copiar o link.";
+      }
     });
   </script>
 {% endblock %}

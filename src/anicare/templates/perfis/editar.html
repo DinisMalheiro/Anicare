@@ -1,14 +1,21 @@
 {% extends "base.html" %}
 {% block titulo %}Editar perfil{% endblock %}
 {% block conteudo %}
-<section class="cartao estreito">
-  <h1>Editar perfil</h1>
+<section class="cartao estreito formulario-perfil">
+  <header class="cabecalho-pagina">
+    <p class="eyebrow">A tua conta</p>
+    <h1>Editar perfil</h1>
+    <p class="texto-introdutorio">Mantém atualizados o teu nome público e a informação do perfil.</p>
+  </header>
   <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nome público<input name="nome_exibicao" maxlength="60" required value="{{ perfil.nome_exibicao or perfil.username }}"></label>
     <label>Biografia<textarea name="bio" maxlength="500" rows="5">{{ perfil.bio or '' }}</textarea></label>
     <label>Fotografia de perfil<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
-    <button type="submit">Guardar</button>
+    <div class="acoes-formulario">
+      <button type="submit">Guardar alterações</button>
+      <a class="link-secundario" href="{{ url_for('perfis.ver', username=perfil.username, drawer=1) if request.args.get('drawer') else url_for('perfis.ver', username=perfil.username) }}">Cancelar</a>
+    </div>
   </form>
 </section>
 {% endblock %}

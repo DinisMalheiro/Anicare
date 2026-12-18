@@ -8,7 +8,7 @@ communication.
 
 ## Installation (Windows)
 
-1. Install Python and PostgreSQL with PostGIS.
+1. Install Python 3.11 or newer and PostgreSQL with PostGIS.
 2. In PowerShell, from the project folder, create and activate a virtual environment:
 
    ```powershell
@@ -16,21 +16,12 @@ communication.
    .\.venv\Scripts\Activate.ps1
    ```
 
-3. Install the Python dependencies:
+3. Install the pinned Python dependencies:
 
    ```powershell
-   python -m pip install Flask==3.1.3
-   python -m pip install Flask-Login==0.6.3
-   python -m pip install Flask-WTF==1.3.0
-   python -m pip install Pillow==12.3.0
-   python -m pip install "psycopg[binary]==3.3.6"
-   python -m pip install python-dotenv==1.2.4
-   python -m pip install SQLAlchemy==2.1.6
-   python -m pip install pytest==9.1.1
+   python -m pip install -r requirements.txt
    ```
 
-   Or install the same pinned packages together with `python -m pip install -r requirements.txt`.
-   Gunicorn is only needed for production on Linux; it is included in `requirements.txt`.
 4. Copy `.env.example` to `.env` and set `DATABASE_URL` and `SECRET_KEY`.
 5. Create the database and run `docs/schema.sql` in pgAdmin.
 6. Start the app:
@@ -40,27 +31,37 @@ communication.
    python -m anicare.main
    ```
 
+   The development server listens on the network so other devices on the same
+   trusted Wi-Fi can open `http://<computer-ip>:5000`. Allow inbound TCP port
+   5000 through Windows Firewall for the local subnet if needed. Do not use this
+   development server on an untrusted network or expose it to the internet.
+
+## Development workflow
+
+Read [AGENTS.md](AGENTS.md) for the coding and test workflow, and edit
+[PROJECT_FOCUS.md](PROJECT_FOCUS.md) to set the active product goal and
+prioritize ideas.
+
+From the repository root in PowerShell, run the fast database-independent
+checks while iterating:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m pytest -q tests/test_publicacao_domain.py tests/test_publicacao_service.py
+```
+
+Before delivery, run the full suite with `python -m pytest -q`. It includes
+database integration tests and needs a configured `.env`, PostgreSQL with
+PostGIS, and the schema from `docs/schema.sql`. GitHub Actions provisions an
+isolated PostGIS database and runs this full suite on pushes and pull requests.
+For UI changes, also manually check the affected flow in a browser.
 
 
 ## Upcoming versions
 
-### Alpha 2.0: — Future
-- application reorganization ui.
-- User settings and dark mode.
-- Global chat for different countries.?
-- Security analisis needed!
-- Report coment/post/message/pins...
-- env variables for confirmation limits for pin relation and adoptions
-- Lost Animals creation pin
-- "bouble filter on side of map as diferent mode? lost, seen on street, pending votes, saved"
-- Adopt from other owner pin " bouble adopt animal.
-- change to add pin for lost or rescued dogs to adopt.
-- maeby change rescue or adopt to both?
-- join pins as merged if zoome out
-
-- About us
-- How does this work tutorial
-- Patreon
+The Alpha 2.0 ideas are intentionally unprioritized. Edit
+[PROJECT_FOCUS.md](PROJECT_FOCUS.md) to choose the next milestone and maintain
+the product backlog.
 
 ## Version history
 
@@ -120,6 +121,10 @@ The script creates the extensions, enum types, tables, indexes, seed roles and
 species required by the application.
 
 Run this to reset the database and create test users:
+
+**Warning:** this truncates application data in the database selected by
+`DATABASE_URL`. Only use it with a disposable development database.
+
 - python scripts/reset_dev_database.py --password "DevAnicare2026!"
 
 

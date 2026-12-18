@@ -23,8 +23,10 @@ class ComentarioService:
             ImagemService(),
         )
 
-    def listar(self, publicacao_id: int) -> list[dict]:
-        comentarios = self.comentarios.listar_por_publicacao(publicacao_id)
+    def listar(self, publicacao_id: int, utilizador_id: int | None = None) -> list[dict]:
+        comentarios = self.comentarios.listar_por_publicacao(
+            publicacao_id, utilizador_id
+        )
         fotos = self.fotografias.listar_por_comentarios([c["id"] for c in comentarios])
         por_id = {c["id"]: c for c in comentarios}
         principais = []

@@ -16,6 +16,12 @@ def _texto(valor) -> str | None:
     return valor or None
 
 
+def _paginacao(total: int, pagina: int, limite: int = 5) -> dict:
+    paginas = max(1, (total + limite - 1) // limite)
+    pagina = min(max(1, pagina), paginas)
+    return {"total": total, "pagina": pagina, "paginas": paginas}
+
+
 class PublicacaoService:
     def __init__(self, publicacoes, animais, fotografias, imagens):
         self.publicacoes = publicacoes
@@ -89,20 +95,50 @@ class PublicacaoService:
             "links": self.publicacoes.listar_ligacoes(),
         }
 
-    def obter_detalhe(self, publicacao_id: int) -> dict | None:
+    def obter_detalhe(self, publicacao_id: int, paginas: dict | None = None) -> dict | None:
         detalhe = self.publicacoes.obter_detalhe(publicacao_id)
         if detalhe is None:
             return None
+        paginas = paginas or {}
         detalhe["estado"] = detalhe["estado_relatorio"] or detalhe["estado"]
         detalhe["fotos"] = self.fotografias.listar_por_publicacao(publicacao_id)
-        detalhe["pins_relacionados"] = self.publicacoes.listar_pins_relacionados(
+        total_pins = self.publicacoes.contar_pins_relacionados(
             publicacao_id, detalhe["animal_id"]
         )
-        detalhe["ligacoes"] = [
-            ligacao for ligacao in self.publicacoes.listar_ligacoes()
-            if publicacao_id in (ligacao["publicacao_id"], ligacao["ligada_id"])
-        ]
-        detalhe["relatorios_adocao"] = AdocaoRepository(self.publicacoes.sessao).listar(publicacao_id)
+        detalhe["paginacao_pins"] = _paginacao(
+            total_pins, paginas.get("pins", 1)
+        )
+        detalhe["pins_relacionados"] = self.publicacoes.listar_pins_relacionados(
+            publicacao_id, detalhe["animal_id"], pagina=detalhe["paginacao_pins"]["pagina"]
+        )
+        for pin in detalhe["pins_relacionados"]:
+            if pin["foto"]:
+                pin["foto_miniatura"] = caminho_miniatura(pin["foto"])
+
+        adocoes = AdocaoRepository(self.publicacoes.sessao)
+        resumo = adocoes.contar_por_estado(publicacao_id, detalhe["animal_id"])
+        detalhe["relatorios_adocao"] = {}
+        totais = {
+            "revisao": resumo["pendente"] + resumo["disputado"],
+            "confirmado": resumo["confirmado"],
+        }
+        for estado, quantidade in totais.items():
+            paginacao = _paginacao(
+                quantidade, paginas.get("adocao_" + estado, 1)
+            )
+            detalhe["relatorios_adocao"][estado] = {
+                **paginacao,
+                "itens": (
+                    adocoes.listar_em_revisao(
+                        publicacao_id, detalhe["animal_id"], pagina=paginacao["pagina"]
+                    )
+                    if estado == "revisao"
+                    else adocoes.listar(
+                        publicacao_id, detalhe["animal_id"], estado,
+                        pagina=paginacao["pagina"],
+                    )
+                ),
+            }
         return detalhe
 
     def animais_proximos(

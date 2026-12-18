@@ -1,27 +1,33 @@
 {% extends "base.html" %}
-{% block titulo %}Adicionar Pin{% endblock %}
+{% block titulo %}Publicar avistamento{% endblock %}
 
 {% block cabecalho %}
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
 {% endblock %}
 
 {% block conteudo %}
-  <section class="cartao">
-    <h1>Adicionar Pin</h1>
-    <form method="post" enctype="multipart/form-data">
+  <section class="cartao formulario-publicacao">
+    <header class="cabecalho-pagina">
+      <p class="eyebrow">Partilha com a comunidade</p>
+      <h1>Publicar avistamento</h1>
+      <p class="texto-introdutorio">Indica onde viste o animal e acrescenta os detalhes que podem ajudar a encontrá-lo.</p>
+    </header>
+    <form method="post" enctype="multipart/form-data" class="formulario-em-secoes">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-      <h2>1. Onde viste o animal?</h2>
-      <p>Clica no mapa para marcar o local exato.</p>
-      <button type="button" id="usar-localizacao" class="secundario">Usar a minha localização</button>
-      <div id="mapa-escolha" class="mapa mapa-pequeno"></div>
-      <p id="coordenadas" class="meta">Ainda sem local escolhido.</p>
-      <input type="hidden" name="latitude" id="latitude" value="{{ form.get('latitude', '') }}">
-      <input type="hidden" name="longitude" id="longitude" value="{{ form.get('longitude', '') }}">
+      <section class="grupo-formulario">
+        <h2>1. Local do avistamento</h2>
+        <p class="texto-suave">Escolhe no mapa o local onde viste o animal.</p>
+        <button type="button" id="usar-localizacao" class="secundario">Usar a minha localização</button>
+        <div id="mapa-escolha" class="mapa mapa-pequeno"></div>
+        <p id="coordenadas" class="meta">Ainda sem local escolhido.</p>
+        <input type="hidden" name="latitude" id="latitude" value="{{ form.get('latitude', '') }}">
+        <input type="hidden" name="longitude" id="longitude" value="{{ form.get('longitude', '') }}">
 
-      <div id="proximos" class="proximos"></div>
+        <div id="proximos" class="proximos"></div>
+      </section>
 
-      <fieldset id="dados-animal">
+      <fieldset id="dados-animal" class="grupo-formulario">
         <legend>2. Sobre o animal</legend>
         <label>Espécie
           <select name="especie_id" id="especie_id" required>
@@ -59,22 +65,26 @@
         </label>
       </fieldset>
 
-      <h2>3. A publicação</h2>
-      <label>Título
-        <input type="text" name="titulo" value="{{ form.get('titulo', '') }}" required maxlength="150">
-      </label>
-      <label>Descrição
-        <textarea name="descricao" rows="4" maxlength="5000">{{ form.get('descricao', '') }}</textarea>
-      </label>
-      <label>Quando o viste?
-        <input type="datetime-local" name="data_avistamento"
-               value="{{ form.get('data_avistamento', agora) }}" max="{{ agora }}" required>
-      </label>
-      <label>Fotografia (JPEG, PNG ou WebP, até 10 MB)
-        <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp">
-      </label>
+      <section class="grupo-formulario">
+        <h2>3. Detalhes do avistamento</h2>
+        <label>Título
+          <input type="text" name="titulo" value="{{ form.get('titulo', '') }}" required maxlength="150">
+        </label>
+        <label>Descrição
+          <textarea name="descricao" rows="4" maxlength="5000">{{ form.get('descricao', '') }}</textarea>
+        </label>
+        <label>Quando o viste?
+          <input type="datetime-local" name="data_avistamento"
+                 value="{{ form.get('data_avistamento', agora) }}" max="{{ agora }}" required>
+        </label>
+        <label>Fotografia (JPEG, PNG ou WebP, até 10 MB)
+          <input type="file" name="fotografia" accept="image/jpeg,image/png,image/webp">
+        </label>
+      </section>
 
-      <button type="submit">Publicar</button>
+      <div class="acoes-formulario">
+        <button type="submit">Publicar avistamento</button>
+      </div>
     </form>
   </section>
 {% endblock %}

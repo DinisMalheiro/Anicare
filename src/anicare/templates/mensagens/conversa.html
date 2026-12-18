@@ -1,8 +1,47 @@
 {% extends "base.html" %}
 {% block titulo %}Conversa{% endblock %}
 {% block conteudo %}
-<section class="cartao"><h1>Conversa com <a href="{{ url_for('perfis.ver', username=outro_username, drawer=1) if request.args.get('drawer') else url_for('perfis.ver', username=outro_username) }}">{{ outro_nome }}</a></h1>
-{% for m in mensagens %}<p><strong><a href="{{ url_for('perfis.ver', username=m.remetente_username, drawer=1) if request.args.get('drawer') else url_for('perfis.ver', username=m.remetente_username) }}">{{ m.remetente }}</a></strong> · {{ m.criado_em|data_pt }}<br>{{ m.texto }}</p>{% else %}<p>Sem mensagens.</p>{% endfor %}
-<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><textarea name="texto" maxlength="5000" required></textarea><button type="submit">Enviar</button></form>
+<section class="cartao conversa">
+  <header class="cabecalho-conversa">
+    <a class="voltar-mensagens"
+       href="{{ url_for('mensagens.caixa', drawer=1) if request.args.get('drawer') else url_for('mensagens.caixa') }}">
+      ← Mensagens
+    </a>
+    <img class="avatar avatar-pequeno"
+         src="{{ url_for('perfis.avatar', username=outro_username) }}"
+         alt="" aria-hidden="true">
+    <div>
+      <p class="eyebrow">Conversa</p>
+      <h1>
+        <a href="{{ url_for('perfis.ver', username=outro_username, drawer=1) if request.args.get('drawer') else url_for('perfis.ver', username=outro_username) }}">
+          {{ outro_nome }}
+        </a>
+      </h1>
+    </div>
+  </header>
+
+  <section class="historico-mensagens" aria-label="Histórico da conversa">
+    {% for m in mensagens %}
+      <article class="mensagem-item{{ ' mensagem-propria' if m.remetente_username == current_user.username else '' }}">
+        <p class="meta">
+          <strong>{{ m.remetente }}</strong>
+          <span>{{ m.criado_em|data_pt }}</span>
+        </p>
+        <p class="mensagem-texto">{{ m.texto }}</p>
+      </article>
+    {% else %}
+      <div class="estado-vazio estado-vazio-compacto">
+        <p>A conversa ainda não tem mensagens. Podes começar abaixo.</p>
+      </div>
+    {% endfor %}
+  </section>
+
+  <form method="post" class="formulario-mensagem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="texto-mensagem">A tua mensagem</label>
+    <textarea id="texto-mensagem" name="texto" rows="3" maxlength="5000"
+              placeholder="Escreve uma mensagem..." required></textarea>
+    <button type="submit">Enviar mensagem</button>
+  </form>
 </section>
 {% endblock %}
